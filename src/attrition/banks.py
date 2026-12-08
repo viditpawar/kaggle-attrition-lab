@@ -26,16 +26,12 @@ from attrition import ID, TARGET, data, evaluate, paths
 from attrition.cv import load_folds
 
 AUC_TOL = 1e-6
+PINS = paths.CONFIGS / "bank_pins.json"  # dataset id, last-updated version, provenance, sha256 per file (committed)
 BANKS = {
     "dimitrios": {
         "ref": "dimitriostsiakoulias/s6e12-attrition-oof-test-predictions", "license": "CC0-1.0",
         "dir": "external/banks/dimitrios", "oof": "oof_predictions.parquet", "test": "test_predictions.parquet",
         "members": "members.csv", "tag": "dim", "scale": "prob",
-        "sha256": {
-            "oof_predictions.parquet": "a0c22cc1dc89b88b435f44289689a9ba003c3b73d5c67e7b4bb54c0787ada04d",
-            "test_predictions.parquet": "2a2340b999c9114c3d7376eef74e5d297f9c6aa65511135e114b3ed155b0e007",
-            "members.csv": "623e3fafbdc9ef46bb1423011e687233c53b7b3ed5a37a3eb085a3514491afeb",
-        },
     },
     "qiuqiuh": {
         "ref": "qiuqiuh/s6e12-gentf-surprise-oof-audit-bank", "license": "CC0-1.0",
@@ -68,6 +64,29 @@ def _sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+def _pins(name: str, spec: dict, given: bool) -> dict | None:
+    """Pinned sha256 per file. Registered banks MUST be pinned; ad-hoc specs (tests) may pin via spec['sha256']."""
+    if "sha256" in spec:
+        return spec["sha256"]
+    if given:
+        return None
+    pins = json.loads(PINS.read_text(encoding="utf-8")) if PINS.exists() else {}
+    if name not in pins:
+        raise ValueError(f"{name}: no pinned checksums in {PINS.name}; audit and pin before importing")
+    return pins[name]["files"]
+
+
+def _file(root: Path, f: str, pins: dict | None, name: str) -> Path:
+    """Path of a source file, verified against its pin (refuses unpinned or changed files)."""
+    p = root / f
+    if pins is not None:
+        if f not in pins:
+            raise ValueError(f"{name}: {f} is not pinned; audit and pin before importing")
+        if _sha256(p) != pins[f]:
+            raise ValueError(f"{name}: checksum mismatch for {f}; re-audit the new upstream version first")
+    return p
+
+
 def _check_ids(df: pd.DataFrame, expected: pd.Series, what: str) -> None:
     if df[ID].duplicated().any():
         raise ValueError(f"{what}: duplicate ids")
@@ -90,31 +109,38 @@ def bijective(a: np.ndarray, b: np.ndarray) -> bool:
 
 
 def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
+    given = spec is not None
     spec = spec or BANKS[name]
     root = paths.data_root() / spec["dir"]
-    sums = {f: _sha256(root / f) for f in spec.get("sha256", {})}
-    bad = [f for f, s in spec.get("sha256", {}).items() if sums[f] != s]
-    if bad:
-        raise ValueError(f"{name}: checksum mismatch for {bad}; re-audit the new upstream version first")
+    pins = _pins(name, spec, given)
+    used: list[str] = []
+
+    def src(f: str) -> Path:
+        used.append(f)
+        return _file(root, f, pins, name)
+
+    if pins is not None and "sha256" in spec:  # explicit pins: verify all up front
+        for f in spec["sha256"]:
+            src(f)
     ds = data.load(with_original=False)
     ours = pd.DataFrame({ID: ds.train[ID].to_numpy(), TARGET: ds.train[TARGET].to_numpy(),
                          "fold": np.asarray(load_folds("skf_k5_s42", ds.train[ID]))})
     mcol, acol = spec.get("member_cols", ["model_id", "cv_auc"])
     if spec.get("format") == "npy":  # bare arrays in competition row order (train.csv / test.csv order)
-        man = pd.read_csv(root / spec["members"])
+        man = pd.read_csv(src(spec["members"]))
         for k, v in spec.get("manifest_filter", {}).items():
             man = man[man[k] == v]
         oof = pd.DataFrame({ID: ds.train[ID].to_numpy()})
         test = pd.DataFrame({ID: ds.test[ID].to_numpy()})
         for mem in man[mcol]:
-            a, b = (np.load(root / f"{mem}_{part}.npy", allow_pickle=False).astype(np.float64).ravel()
+            a, b = (np.load(src(f"{mem}_{part}.npy"), allow_pickle=False).astype(np.float64).ravel()
                     for part in ("oof", "test"))
             if len(a) != len(oof) or len(b) != len(test):
                 raise ValueError(f"{name}: {mem} has {len(a)}/{len(b)} rows, expected {len(oof)}/{len(test)}")
             oof[mem], test[mem] = a, b
     else:
-        oof = pd.read_parquet(root / spec["oof"])
-        test = pd.read_parquet(root / spec["test"])
+        oof = pd.read_parquet(src(spec["oof"]))
+        test = pd.read_parquet(src(spec["test"]))
         if spec.get("target_col"):
             oof = oof.rename(columns={spec["target_col"]: TARGET})
     oof = oof.drop(columns=[c for c in spec.get("exclude", []) if c in oof.columns])
@@ -136,7 +162,7 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
         fold_check = f"declared only: {spec['folds_declared']}"
     else:
         raise ValueError(f"{name}: no fold column and no declared fold scheme; refusing import")
-    reported = pd.read_csv(root / spec["members"]).set_index(mcol)[acol] if spec.get("members") else {}
+    reported = pd.read_csv(src(spec["members"])).set_index(mcol)[acol] if spec.get("members") else {}
     rows = []
     for c in cols:
         auc = evaluate.auc(m[TARGET], m[c])
@@ -153,7 +179,8 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
         rows.append({"run": run, "auc": auc, "reported": rep})
     out = pd.DataFrame(rows).sort_values("auc", ascending=False)
     (paths.artifact_dir("banks") / f"{name}.json").write_text(
-        json.dumps({**{k: v for k, v in spec.items() if k != "sha256"}, "sha256": sums, "fold_check": fold_check,
+        json.dumps({**{k: v for k, v in spec.items() if k != "sha256"}, "sha256_verified": sorted(set(used)) if pins is not None else [],
+                    "fold_check": fold_check,
                     "members": out.to_dict("records")},
                    indent=1, default=float), encoding="utf-8")
     return out

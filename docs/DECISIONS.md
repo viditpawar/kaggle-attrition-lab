@@ -25,3 +25,11 @@ Why: prevents conflicting edits and keeps one validated source of truth. Status:
 Why: measured σ_seed = 4.2e-6 (E0001 seeds 42/43/44: 0.835561/0.835558/0.835552), so a 2σ_seed rule would accept noise-level gains.
 The relevant uncertainty is row sampling: full-OOF paired DeLong SE ≈ 5.4e-5 (seed twins). LB noise from 200 OOF resamples: public (20%) AUC sd 0.00191,
 private (80%) 0.00083, public paired difference sd 0.00016 for near-identical models. Re-confirmation on `skf_k5_s7` is unchanged. Status: adopted.
+
+**D007 · 2026-12-08 · Public CC0 prediction banks are eligible external data; stacked only through `attrition.banks`.**
+Why: rules §6a allow External Data that is "publicly available and equally accessible to use by all Participants … at no cost"; the four banks
+(dimitrios 13947722, qiuqiuh 14049083, superduperspacezebra 13923840) are public Kaggle datasets under CC0-1.0, free to all. Winner obligations
+(§B7) are compatible (CC0, attribution kept in RESEARCH). Controls: pinned dataset id + last-updated version + sha256 of every file
+(`configs/bank_pins.json`, enforced on import), id/target/finite/range checks, fold provenance kept separate (verified / declared / mismatched),
+reported AUCs reproduced within 1e-6. Stacks containing bank members are ordinary OOF stacking, never described as nested (reviews #5-5, #6-8).
+Status: adopted. Hedge: B0004 = B0003 without the fold-mismatched 10-fold bank.

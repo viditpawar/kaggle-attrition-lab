@@ -67,3 +67,25 @@ def test_bijective():
     assert bijective(a, (a + 1) % 3)
     assert not bijective(a, np.array([0, 0, 1, 1, 1]))  # merged blocks
     assert not bijective(a, np.array([0, 1, 1, 1, 2]))  # split block
+
+
+def test_registered_bank_requires_pins(sandbox, monkeypatch):
+    import json
+
+    from attrition import banks
+
+    _bank(sandbox)  # writes files for bank "t"
+    spec = {"ref": "test/t", "license": "CC0-1.0", "dir": "external/banks/t", "oof": "oof.parquet",
+            "test": "test.parquet", "members": "members.csv", "tag": "t", "scale": "prob"}
+    monkeypatch.setitem(banks.BANKS, "t", spec)
+    pins = sandbox / "pins.json"
+    monkeypatch.setattr(banks, "PINS", pins)
+    with pytest.raises(ValueError, match="no pinned checksums"):
+        banks.import_bank("t")
+    d = sandbox / "data" / "external" / "banks" / "t"
+    pins.write_text(json.dumps({"t": {"files": {"oof.parquet": banks._sha256(d / "oof.parquet")}}}))
+    with pytest.raises(ValueError, match="test.parquet is not pinned"):
+        banks.import_bank("t")
+    full = {f: banks._sha256(d / f) for f in ("oof.parquet", "test.parquet", "members.csv")}
+    pins.write_text(json.dumps({"t": {"files": full}}))
+    assert list(banks.import_bank("t")["run"]) == ["Xt_m1"]
