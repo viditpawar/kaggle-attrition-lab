@@ -15,6 +15,8 @@ from collections.abc import Callable
 
 import pandas as pd
 
+from attrition.features_ext import hpvte, pair_exact, res3
+
 GlobalStep = Callable[[pd.DataFrame, dict], pd.DataFrame]
 FoldStep = Callable[[pd.DataFrame, pd.Series, list[pd.DataFrame], dict], tuple[pd.DataFrame, list[pd.DataFrame]]]
 
@@ -238,7 +240,8 @@ def te_pair_auto(tr, y_tr, others, ctx):
 
 GLOBAL_STEPS: dict[str, GlobalStep] = {"count": count_encode, "orig_te": orig_te}
 FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair, "te_hier": te_hier,
-                                 "te_pair_auto": te_pair_auto}
+                                 "te_pair_auto": te_pair_auto,
+                                 "hpvte": hpvte, "pair_exact": pair_exact, "res3": res3}
 
 
 def apply_global(df: pd.DataFrame, steps: list[str], ctx: dict) -> pd.DataFrame:

@@ -1,0 +1,20 @@
+id: E0023
+parent: E0014
+hypothesis: "H23: hierarchical per-value, exact pair, and triple residual encodings with shallow LightGBM extra-trees improve on E0014."
+seed: 42
+model:
+  kind: lgbm
+  device: cpu
+  params:
+    extra_trees: true
+    max_depth: 5
+    num_leaves: 24
+    learning_rate: 0.03
+    feature_fraction: 0.7
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    min_child_samples: 100
+    n_estimators: 20000
+    early_stopping_rounds: 300
+features: {steps: [hpvte, pair_exact, res3], original: none}
+cv: {folds: skf_k5_s42}
