@@ -66,8 +66,81 @@ def te_pair(tr, y_tr, others, ctx):
     return _target_encode(tr, y_tr, others, {f"{a}__{b}": [a, b] for a, b in pairs}, ctx, "te2_")
 
 
+def _parent_key(s: pd.Series, edges) -> pd.Series:
+    """Coarser level for the hierarchy: integer part for decimal columns, quantile bin for high-card integers."""
+    import numpy as np
+
+    if edges is None:
+        return np.floor(s.astype("float64"))
+    return pd.Series(np.searchsorted(edges, s.to_numpy(dtype="float64"), side="right"), index=s.index)
+
+
+def _hier_stats(v: pd.Series, p: pd.Series, y, m: float, prior: float):
+    """Return maps exact->(sum,n) and parent->rate (parent shrunk to prior)."""
+    df = pd.DataFrame({"v": v.to_numpy(), "p": p.to_numpy(), "y": y})
+    gp = df.groupby("p")["y"].agg(["sum", "count"])
+    prate = (gp["sum"] + m * prior) / (gp["count"] + m)
+    gv = df.groupby("v")["y"].agg(["sum", "count"])
+    return gv, prate
+
+
+def _hier_apply(v: pd.Series, p: pd.Series, gv, prate, m: float, prior: float):
+
+    pr = p.map(prate).astype("float64").fillna(prior).to_numpy()
+    s = v.map(gv["sum"]).astype("float64").fillna(0).to_numpy()
+    n = v.map(gv["count"]).astype("float64").fillna(0).to_numpy()
+    return ((s + m * pr) / (n + m)).astype("float32")
+
+
+def te_hier(tr, y_tr, others, ctx):
+    """H17: hierarchical per-value TE (exact value -> parent level -> global), plus decimal-digit TE.
+    Cross-fitted (inner 5-fold) for training rows; full training-fold stats for other frames."""
+    import numpy as np
+    from sklearn.model_selection import StratifiedKFold
+
+    y = np.asarray(y_tr, dtype="float64")
+    m = float(ctx.get("params", {}).get("hier_m", 20.0))
+    prior = float(y.mean())
+    new_tr, new_others = {}, [{} for _ in others]
+    inner = list(StratifiedKFold(5, shuffle=True, random_state=ctx.get("seed", 0)).split(np.zeros(len(y)), y))
+    for c in ctx["numeric"]:
+        v_tr = tr[c].astype("float64")
+        decimal = bool((v_tr % 1 != 0).any())
+        if decimal:
+            edges = None
+        elif v_tr.nunique() > 30:
+            edges = np.unique(np.quantile(v_tr, np.linspace(0, 1, 21)[1:-1]))
+        else:
+            edges = np.array([np.inf])  # single parent: exact value shrunk straight to the global rate
+        p_tr = _parent_key(v_tr, edges)
+        enc = np.zeros(len(tr), dtype="float32")
+        for a, b in inner:
+            gv, prate = _hier_stats(v_tr.iloc[a], p_tr.iloc[a], y[a], m, prior)
+            enc[b] = _hier_apply(v_tr.iloc[b], p_tr.iloc[b], gv, prate, m, prior)
+        new_tr[f"teh_{c}"] = enc
+        gv, prate = _hier_stats(v_tr, p_tr, y, m, prior)
+        for i, o in enumerate(others):
+            v_o = o[c].astype("float64")
+            new_others[i][f"teh_{c}"] = _hier_apply(v_o, _parent_key(v_o, edges), gv, prate, m, prior)
+        if decimal:  # decimal digit as its own (flat) encoded feature
+            d_tr = np.round(v_tr * 10).astype("int64") % 10
+            one = pd.Series(0, index=d_tr.index)
+            dig = np.zeros(len(tr), dtype="float32")
+            for a, b in inner:
+                gv, prate = _hier_stats(d_tr.iloc[a], one.iloc[a], y[a], m, prior)
+                dig[b] = _hier_apply(d_tr.iloc[b], one.iloc[b], gv, prate, m, prior)
+            new_tr[f"ted_{c}"] = dig
+            gv, prate = _hier_stats(d_tr, one, y, m, prior)
+            for i, o in enumerate(others):
+                d_o = np.round(o[c].astype("float64") * 10).astype("int64") % 10
+                new_others[i][f"ted_{c}"] = _hier_apply(d_o, pd.Series(0, index=d_o.index), gv, prate, m, prior)
+    tr = tr.assign(**new_tr)
+    others = [o.assign(**d) for o, d in zip(others, new_others, strict=True)]
+    return tr, others
+
+
 GLOBAL_STEPS: dict[str, GlobalStep] = {"count": count_encode}
-FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair}
+FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair, "te_hier": te_hier}
 
 
 def apply_global(df: pd.DataFrame, steps: list[str], ctx: dict) -> pd.DataFrame:

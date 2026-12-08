@@ -93,7 +93,7 @@ def test_shuffled_target_gives_chance_auc(sandbox, monkeypatch):
 
     monkeypatch.setattr(data, "load", shuffled)
     cases = [([], "none", None), (["count"], "none", None), ([], "rows", None),
-             (["te_num", "te_cat"], "none", None), (["te_num"], "rows", None),
+             (["te_num", "te_cat"], "none", None), (["te_num"], "rows", None), (["te_hier"], "none", None),
              ([], "none", {"mode": "init", "fit_on": "train", "inner_k": 3}),
              ([], "none", {"mode": "feature", "fit_on": "train", "inner_k": 3}),
              ([], "none", {"mode": "feature", "fit_on": "original"})]
@@ -164,6 +164,6 @@ def test_te_features_for_validation_rows_ignore_validation_labels(sandbox):
     ctx = {"numeric": ds.numeric, "categorical": ds.categorical, "seed": 0}
     out = []
     for yy in (y, np.where(va, 1 - y, y)):
-        _, (xv,) = features.apply_fold(X[tr], pd.Series(yy[tr]), [X[va]], ["te_num", "te_cat"], ctx)
-        out.append(xv.filter(like="te_"))
+        _, (xv,) = features.apply_fold(X[tr], pd.Series(yy[tr]), [X[va]], ["te_num", "te_cat", "te_hier"], ctx)
+        out.append(xv.filter(regex="^te"))
     pd.testing.assert_frame_equal(out[0], out[1])
