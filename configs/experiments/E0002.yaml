@@ -1,0 +1,10 @@
+id: E0002
+parent: E0001
+hypothesis: "Shallow trees (max_depth 3, 7 leaves) beat num_leaves 31 because the signal is mostly additive."
+seed: 42
+model:
+  kind: lgbm
+  device: cpu
+  params: {learning_rate: 0.05, max_depth: 3, num_leaves: 7, min_child_samples: 100, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.7, reg_lambda: 1.0, n_estimators: 10000, early_stopping_rounds: 300}
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}

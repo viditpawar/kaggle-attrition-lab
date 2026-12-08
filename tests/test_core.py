@@ -93,6 +93,7 @@ def test_shuffled_target_gives_chance_auc(sandbox, monkeypatch):
 
     monkeypatch.setattr(data, "load", shuffled)
     cases = [([], "none", None), (["count"], "none", None), ([], "rows", None),
+             (["te_num", "te_cat"], "none", None), (["te_num"], "rows", None),
              ([], "none", {"mode": "init", "fit_on": "train", "inner_k": 3}),
              ([], "none", {"mode": "feature", "fit_on": "train", "inner_k": 3}),
              ([], "none", {"mode": "feature", "fit_on": "original"})]

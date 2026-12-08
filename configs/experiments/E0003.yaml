@@ -1,0 +1,10 @@
+id: E0003
+parent: E0002
+hypothesis: "Interaction test: a purely additive model (depth-1 stumps) loses vs depth 3, i.e. interactions exist on 700k rows."
+seed: 42
+model:
+  kind: lgbm
+  device: cpu
+  params: {learning_rate: 0.1, max_depth: 1, num_leaves: 2, min_child_samples: 100, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.7, reg_lambda: 1.0, n_estimators: 20000, early_stopping_rounds: 300}
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}

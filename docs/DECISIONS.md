@@ -20,3 +20,8 @@ Why: standard practice. It adds a small optimistic bias that is the same across 
 
 **D005 · 2026-12-07 · Multi-agent roles: Claude lead (sole writer of main worktree + memory); Codex sandboxed (read-only reviews, worktree implementation); ChatGPT reviews pushed commits.**
 Why: prevents conflicting edits and keeps one validated source of truth. Status: adopted.
+
+**D006 · 2026-12-07 · Acceptance rule revised (supersedes D002's σ_seed criterion): accept iff Δ>0 AND paired DeLong p<0.05 on full OOF AND ≥4/5 folds improve.**
+Why: measured σ_seed = 4.2e-6 (E0001 seeds 42/43/44: 0.835561/0.835558/0.835552), so a 2σ_seed rule would accept noise-level gains.
+The relevant uncertainty is row sampling: full-OOF paired DeLong SE ≈ 5.4e-5 (seed twins). LB noise from 200 OOF resamples: public (20%) AUC sd 0.00191,
+private (80%) 0.00083, public paired difference sd 0.00016 for near-identical models. Re-confirmation on `skf_k5_s7` is unchanged. Status: adopted.

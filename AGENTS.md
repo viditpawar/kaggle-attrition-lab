@@ -32,7 +32,7 @@ Data/artifact roots are overridable (`ATTRITION_DATA_ROOT`, `ATTRITION_ARTIFACTS
 ## Experiment protocol
 1. One hypothesis per experiment; new config `configs/experiments/E####.yaml` with `parent` and `hypothesis` (next free id = max in results.csv + 1).
 2. Run via the train CLI only (it appends results.csv + registry.jsonl; never edit those by hand except via `report --set`).
-3. Compare to parent with `evaluate compare`. **Accept only if** ΔAUC > 2·σ_seed (σ_seed in PROJECT_STATE) **and** ≥4/5 folds improve;
+3. Compare to parent with `evaluate compare`. **Accept only if** Δ>0 **and** DeLong p<0.05 **and** ≥4/5 folds improve (D006);
    otherwise `rejected`/`inconclusive`. Record **every** outcome, including failures, in `docs/RESEARCH.md` (one line, with run id).
 4. Accepted changes are periodically re-confirmed on a second fold seed (`skf_k5_s7`) to guard against CV overfitting.
 

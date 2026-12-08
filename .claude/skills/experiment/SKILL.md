@@ -8,7 +8,7 @@ description: Run one CV experiment end-to-end (hypothesis → config → train �
    `configs/experiments/E####.yaml`; set `id`, `parent`, `hypothesis` (one sentence, falsifiable). Change ONE thing.
 3. Smoke test: `uv run python -m attrition.train --config <cfg> --subsample 0.1 --no-record`.
 4. Full run (background if > 2 min): `uv run python -m attrition.train --config <cfg> [--device gpu]`.
-5. `uv run python -m attrition.evaluate compare <parent> E####`. Verdict per AGENTS.md: **accepted** only if Δ > 2·σ_seed
+5. `uv run python -m attrition.evaluate compare <parent> E####`. Verdict per AGENTS.md (D006): **accepted** only if Δ>0 AND DeLong p<0.05
    AND ≥4/5 fold wins; small positive Δ that fails either test → `inconclusive`; else `rejected`.
 6. `uv run python -m attrition.report --set E#### status=<verdict> note="<Δ, folds, p>"`.
 7. Append one line to RESEARCH.md "Outcomes" (date, run ids, idea, Δ/folds/p, verdict). If the idea changed the pipeline

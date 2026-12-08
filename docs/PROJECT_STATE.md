@@ -14,7 +14,10 @@ _No experiments recorded yet._
 |---|---|---|
 | Best single-model CV | — | results block |
 | Best ensemble CV | — | — |
-| Seed noise σ_seed (CV AUC) | not measured yet | — |
+| Seed noise σ_seed (CV AUC) | 4.2e-6 | E0001 ×3 seeds |
+| Paired DeLong SE (full OOF) | ≈5.4e-5 | E0001 vs E0001.s43 |
+| LB noise sd (absolute AUC) | public 0.00191 · private 0.00083 | 200 OOF resamples (D006) |
+| Public-LB paired diff sd (near-identical models) | 0.00016 | same |
 | CV ↔ public LB agreement | no submissions yet | — |
 | Public LB reference (Dec 7) | #1 0.83945, #20 0.83897 | `kaggle competitions leaderboard`, 2026-12-07 |
 

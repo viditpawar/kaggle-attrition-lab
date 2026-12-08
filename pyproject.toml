@@ -18,6 +18,9 @@ dependencies = [
     "matplotlib>=3.9",
 ]
 
+[project.optional-dependencies]
+nn = ["torch>=2.5", "pytabkit>=1.5"]
+
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "ipykernel>=6.29"]
 
@@ -27,6 +30,14 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", extra = "nn" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

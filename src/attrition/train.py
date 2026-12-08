@@ -65,7 +65,8 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
         train, fold = train.loc[keep].reset_index(drop=True), fold[keep]
 
     # Label-free global steps on train+test (original excluded: different distribution).
-    ctx = {"features": ds.features, "categorical": ds.categorical, "numeric": ds.numeric}
+    ctx = {"features": ds.features, "categorical": ds.categorical, "numeric": ds.numeric,
+           "params": cfg["features"].get("params", {}), "seed": cfg["seed"]}
     n_tr = len(train)
     both = features.apply_global(pd.concat([train.drop(columns=[TARGET]), test], ignore_index=True),
                                  cfg["features"]["steps"], ctx)
