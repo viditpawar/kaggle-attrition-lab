@@ -32,3 +32,9 @@ open risks, proposed doc text (if any). Disagree with the plan when you have a t
 directly. Expect uncommitted changes; the lead reviews, commits on the branch, verifies with **the main env** (`uv run pytest` from the
 main checkout after merge, or a Windows-style `UV_PROJECT_ENVIRONMENT=D:/...`), then merges. Never chain `pytest | tail && git merge`:
 the pipe hides the failure exit code.
+
+**Learned 2026-12-08:** files Codex's sandbox creates (e.g. `.pytest_cache`, `--basetemp` dirs) belong to the sandbox account and the lead
+cannot delete them without admin rights. Briefs must say: run pytest with `-p no:cacheprovider` and `--basetemp` under `artifacts/`
+of the MAIN checkout's ignored tree is not allowed either, so use `--basetemp <worktree>/.tmp-pytest` and expect to leave it; better,
+let the lead run the full test suite after merge. Worktree removal: `git worktree remove` + `git worktree prune`; leftover sandbox-owned
+folders need `takeown /f <dir> /r /d y` + `icacls <dir> /grant %USERNAME%:F /t` in an elevated shell (user action).

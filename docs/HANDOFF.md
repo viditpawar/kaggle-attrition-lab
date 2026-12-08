@@ -1,6 +1,6 @@
 # Handoff — 2026-12-08 (session 1, night)
 
-**Lead:** claude · **Codex worktree:** `../kaggle-attrition-lab-nested` (branch `codex/T020-nested`, active) · Stray folders
+**Lead:** claude · **Codex worktrees:** none. Leftover sandbox-owned `.pytest_cache` folders in `../kaggle-attrition-lab-{codex,gentf,nested}` need an elevated takeown (user).
 `../kaggle-attrition-lab-codex`, `../kaggle-attrition-lab-gentf` (locked .venv only, unregistered): delete with user OK.
 
 ## State (numbers: see the PROJECT_STATE results block)
