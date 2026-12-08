@@ -20,6 +20,7 @@ _No experiments recorded yet._
 
 ## Blockers
 - Competition data download requires accepting the rules on kaggle.com (user action).
+- `git push` blocked by the Claude Code auto-mode classifier; needs a user-side permission rule or a manual push.
 
 ## Priorities (next 3)
 1. Download data → manifest → shift/duplicate/ID checks → lock folds `skf_k5_s42`.
