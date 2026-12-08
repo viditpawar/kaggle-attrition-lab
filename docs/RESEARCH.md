@@ -30,6 +30,8 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H12 | Tabular foundation models (TabPFN/TabICL) add ensemble diversity; more context rows help | Kaggle GPU or subsampled contexts; OOF into blend | med (compute-bound on 4 GB GPU) |
 | H13 | Ridge/LogReg stacking over many diverse OOFs beats hill climbing for private-LB stability | Phase 6 nested-CV blend comparison | high (phase 6) |
 | H14 | Ridge LR on one-hot exact numeric values (per-value additive GLM) is a strong, diverse blend member (Codex T009b) | model kind logreg on numerics-as-categoricals | med |
+| H17 | Hierarchical per-value TE (exact value shrunk toward integer-part rate) + digit TE beats flat te_num | `te_hier` fold step | **high** |
+| H18 | GenTF class-conditional generative transformer LLR adds diversity | Codex T014 implementation, then GPU runs | high (cost: hours) |
 | H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | med |
 | H16 | Early-stopping optimism ≥1e-4 (Codex T009b) | fixed-iteration refit vs ES | med (affects final models) |
 
@@ -72,15 +74,19 @@ New hypothesis from this probe: **H07** — an LR fitted on the original and app
 Public S6E12 notebooks (pulled 2026-12-07 via `kaggle kernels list --competition playground-series-s6e12 --sort-by scoreDescending`). Code is public; reproduce ideas in our own CV.
 | Source | Method (summary) | Inputs | Reported | Reproducibility | Our measured Δ |
 |---|---|---|---|---|---|
-| goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83897 | 265-OOF public bank + GenTF bag stack | public OOF datasets | LB 0.83897 | T013 pending | — |
-| jinusun/s6e12-generative-tf-265-bank-lb-0-83891 | Generative transformer + 265 bank | public OOF datasets | LB 0.83891 | T013 pending | — |
+| goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83897 | 265-OOF public bank + GenTF bag stack | public OOF datasets | LB 0.83897 | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+| jinusun/s6e12-generative-tf-265-bank-lb-0-83891 | Generative transformer + 265 bank | public OOF datasets | LB 0.83891 | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
 | megayak/s6e12-per-value-te-glm-boosted-shallow-trees | per-value TE + GLM-boosted shallow trees | competition data | — | reproduced in spirit (E0009, E0013) | te_num +0.0002; GLMBoost −0.0003 single |
-| lucifer19/s6e12-the-generator-sharpened-every-driver | generator analysis | competition + original | — | T013 pending | — |
-| shahriarahmedseam/s6e12-genar-hier-pvte-242-stack-0-83887 | GenAR + hierarchical per-value TE + 242 stack | public OOFs | LB 0.83887 | T013 pending | — |
-| asteriospanoras/s6e12-eda-oof-bank-best-public-score-explained | OOF bank explained | public OOFs | — | T013 pending | — |
-| davutkursun/s6e12-nested-stack-of-public-oofs-cv-0-8377 | nested stack of public OOFs | public OOFs | CV 0.8377 | T013 pending | — |
-| zhurunda/s6e12-non-tree-diversity-oof-bank-0-83897 | non-tree diversity + OOF bank | public OOFs | LB 0.83897 | T013 pending | — |
-Observation: every public 0.83897 notebook stacks a large public OOF bank (+ GenTF). Own-model-only notebooks cluster lower (e.g. GLMBoost+RealMLP LB 0.83849).
+| lucifer19/s6e12-the-generator-sharpened-every-driver | generator analysis | competition + original | — | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+| shahriarahmedseam/s6e12-genar-hier-pvte-242-stack-0-83887 | GenAR + hierarchical per-value TE + 242 stack | public OOFs | LB 0.83887 | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+| asteriospanoras/s6e12-eda-oof-bank-best-public-score-explained | OOF bank explained | public OOFs | — | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+| davutkursun/s6e12-nested-stack-of-public-oofs-cv-0-8377 | nested stack of public OOFs | public OOFs | CV 0.8377 | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+| zhurunda/s6e12-non-tree-diversity-oof-bank-0-83897 | non-tree diversity + OOF bank | public OOFs | LB 0.83897 | see docs/intel/2026-12-07-codex-T013-public-notebooks.md | — |
+Findings (Codex T013, read-only; numbers are author claims, unverified):
+- The 0.83897 cluster is largely variants of one shared prediction file (Areeb V47), often with LB-tuned rank corrections → **public-LB overfit risk** for those teams. Honest stack CVs ≈ 0.8377–0.8379 (vs our 0.83680).
+- Best own-model notebooks: Megayak own stack CV 0.83716; Seam Own-6 0.837383. Ideas: **hierarchical per-value TE**, **screened pair TE (+0.00050 from 10 pairs on an additive model)**, digit TE, GLM-margin trees, GenTF/GenAR.
+- **GenTF**: class-prefixed causal transformer over field tokens (one-decimal fields → integer + digit tokens; income → leading-3-digits + tail), random field orders in training; score = Σ log p(x|y=1) − Σ log p(x|y=0) averaged over K orders + log prior odds. 192–256 wide, 4–6 layers, 20–30 epochs OneCycle; 2.4–4.4 h/seed. Ensemble lift reported +0.00006 to +0.00011 (Good · Part 4).
+- **Shared-fold stacking leak measured publicly: +0.000155 apparent lift** (Davut). Our 6-member bound was ≤4e-5, but large banks need outer-contained refits.
 
 ## Lessons
 - (none yet)
