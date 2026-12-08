@@ -1,0 +1,21 @@
+id: E0031
+parent: E0019
+hypothesis: "T027: causal attrition prediction with field-order averaging improves on GenTF."
+seed: 42
+model:
+  kind: fieldtf
+  device: gpu
+  params:
+    causal: true
+    d_model: 96
+    n_layers: 3
+    n_heads: 4
+    dropout: 0.1
+    lr: 0.002
+    weight_decay: 0.01
+    batch_size: 2048
+    n_epochs: 8
+    n_orders: 8
+    val_every: 0
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}

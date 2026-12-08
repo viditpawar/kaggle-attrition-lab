@@ -129,6 +129,7 @@ REGISTRY = {
     "lgbm": LGBM, "xgb": XGB, "catboost": CatB, "logreg": LogReg,
     "realmlp": _lazy_nn("RealMLP"), "tabm": _lazy_nn("TabM"),
     "gentf": _lazy_nn("GenTF", "gentf"),
+    "fieldtf": _lazy_nn("FieldTF", "fieldtf"),
 }
 
 
