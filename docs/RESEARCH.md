@@ -55,6 +55,9 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 
 | 2026-12-07 | E0011 | RealMLP (pytabkit, GPU, 20 epochs, batch 1024) | 0.83296; ρ 0.977–0.989; logit-blend weight −0.05, no gain; 949 s | inconclusive (likely undertrained; revisit on Kaggle GPU) |
 | 2026-12-07 | E0013 vs E0009 | GLMBoost: depth-2 + te_num boosted from cross-fitted per-value ridge-LR margin | 0.83603, Δ−0.00033, p=5e-6, 0/5; blend +0.00007 (0.83671→0.83678). Suspect: training-row margins (inner 3-fold, 2/3 data) are noisier than val/test margins (full fold) → train/serve mismatch | rejected (single); test "margin as feature" or full-fit margins later |
+| 2026-12-07 | E0014 vs E0009 | XGB-GPU depth 2 + te_num | 0.83636, Δ+0.00001, p=0.79 (same as LGBM, 167 s on GPU) | accepted as blend member |
+| 2026-12-07 | E0015 vs E0008 | CatBoost-GPU depth 4 + te_num | 0.83643, Δ+0.00025, p=7.5e-7, 5/5 | **accepted** (best single) |
+| 2026-12-07 | B0001 | Logit blend of E0014, E0009, E0015, E0008, E0012, E0013 (nested CV) | 0.83680 (9-member variant 0.83681, no gain). Estimated public LB ≈0.8384 using the +0.0016 offset | submission candidate #2 |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources
