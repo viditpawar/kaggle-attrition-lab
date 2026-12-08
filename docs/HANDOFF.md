@@ -14,17 +14,16 @@ need an elevated takeown (user has the command).
 ## In flight
 - Nothing running.
 
-## Findings since the B0003 benchmark (review #6)
-- Error analysis (docs/analysis/2026-12-08-b0003-errors.md): no residual structure survives OOF; residual GBM on raw features −3.7e-5.
-- Codex T022 challenge (docs/reviews/2026-12-08-codex-T022-challenge.md): 7 independent hypotheses, none beats noise.
-- E0023 zebra k8/k9 rebuild 0.83550 (rejected; add-one ≈0). E0022 max_bin rejected. Banks pinned (configs/bank_pins.json), D007.
-- Review #7: NOT finalizing; differentiation phase (T023–T026 in ROADMAP).
+## Review #7 batch (2026-12-08) — all recorded in RESEARCH
+- Public: B0003 0.83888 (≈#135/1148 at 19:45 UTC; #3 = 0.83907), B0004 0.83884.
+- ≈0 add-one: TabICL pilot, Codex T026 (5 families), kNN residual (placebo-controlled), 5-seed bag, 69 new public members, E0023.
+- dimitrios v2 pinned + imported (tag dm2); B0005 = B0003 + 3 members: +0.0000097, p=0.30 → inconclusive.
+- Pilot scripts: scripts/pilots/ (fold0_addone, tabicl_pilot, t026_*, copula_oof, scout_banks, knn_residual).
 
 ## Next actions
-1. kNN residual smoothing: ONE frozen controlled test (T022 #1) on s7 with placebo; add-one on B0003.
-2. Final picks plan: A = B0003 (best CV), B = B0004 (no 10-fold bank) or nnlogit variant; decide on CV + robustness, not public LB.
-3. Recheck public notebooks/banks for genuinely new members (non-duplicate by rank corr) every few days.
-4. Kaggle GPU for TFMs only with user OK.
+1. Own field-order transformer ensemble (lead m028): reuse GenTF tokenizer, discriminative head, ≥8 orders; gate = add-one > +2e-5.
+2. P(top-3) simulation for final-pick strategy (OOF resampling of public/private split); picks not before Dec 28.
+3. Re-sweep banks (scripts/pilots/scout_banks.py) around Dec 11.
 
 ## Open issues
-- `--subsample` is a FRACTION. Sandbox-owned leftovers in ../kaggle-attrition-lab-{codex,gentf,nested,t021} need elevated takeown (user).
+- `--subsample` is a FRACTION. Sandbox-owned leftovers in ../kaggle-attrition-lab-{codex,gentf,nested,t021,t026} need elevated takeown (user).

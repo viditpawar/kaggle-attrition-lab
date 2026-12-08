@@ -134,5 +134,17 @@
    "our10_k1_ga2m_all351_oof.npy": "fc1d18c56a37c849d77bf7636ab1f86ff8c347543437109db067b2bf658e1bc6",
    "our10_k1_ga2m_all351_test.npy": "64fccb4a52ad8a8931c4f98970738d898708e561b15ef22006f62a6d3a98391c"
   }
+ },
+ "dimitrios_v2": {
+  "dataset_id": 13947722,
+  "last_updated": "2026-12-08 14:50:30.203000",
+  "license": "CC0-1.0",
+  "fold_provenance": "folds.npy shipped; verified bijective with skf_k5_s42",
+  "files": {
+   "oof_predictions.parquet": "71fa9d1999f1cb82d8ca6d06a74b7e36136d641ef2c1bf63ae737c515bc5b8d5",
+   "test_predictions.parquet": "3494c1a3f0d78eeb2904249e9942b6a965086500a5d0474e181a6864b7f2839f",
+   "members.csv": "879112d85c475c855c349271dea0b6f7f018f99dbbd8db17ea1c250eb9bed3fd",
+   "folds.npy": "3d5bf2b84f4b394b0682dfcbff30221a25cf6757a620e84e1587f8b39620990b"
+  }
  }
 }

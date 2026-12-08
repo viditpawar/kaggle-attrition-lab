@@ -33,6 +33,11 @@ BANKS = {
         "dir": "external/banks/dimitrios", "oof": "oof_predictions.parquet", "test": "test_predictions.parquet",
         "members": "members.csv", "tag": "dim", "scale": "prob",
     },
+    "dimitrios_v2": {  # new upstream version 2026-12-08 (adds m022, m027, m028); same folds as v1
+        "ref": "dimitriostsiakoulias/s6e12-attrition-oof-test-predictions", "license": "CC0-1.0",
+        "dir": "external/banks/new/dimitrios_v2", "oof": "oof_predictions.parquet", "test": "test_predictions.parquet",
+        "members": "members.csv", "tag": "dm2", "scale": "prob",
+    },
     "qiuqiuh": {
         "ref": "qiuqiuh/s6e12-gentf-surprise-oof-audit-bank", "license": "CC0-1.0",
         "dir": "external/banks/qiuqiuh", "oof": "oof_predictions.parquet", "test": "test_predictions.parquet",

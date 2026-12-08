@@ -36,7 +36,8 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 | T006 | E0001 baseline + σ_seed | results.csv; D006 |
 | T007 | Hardware benchmark (XGB-GPU ≈3× LGBM-CPU) | RESEARCH |
 | T008 | Original label probe (H01) | RESEARCH outcomes |
-| T020 | Strictly nested blend check (Codex, merged; running on B0001 outer fold 0) | nested.py; tests 28/28 |
+| T020 | Strictly nested blend check (Codex, merged) — B0001 fold 0: no measurable meta-leak | nested.py |
+| T021–T026 | zebra rebuild (E0023), T022 challenge, kNN residual, bank delta sweep, TabICL pilot, Codex novel families: all ≈0 add-one | RESEARCH 2026-12-08 |
 | T009 | Codex leakage audit (T009b) + triage | docs/reviews/2026-12-07-codex-leakage-audit.md |
 | T010 | External research sweep (first pass) | RESEARCH external sources |
 | T011 | RealMLP + TabM wrappers (Codex, reviewed) | 7ff730f |

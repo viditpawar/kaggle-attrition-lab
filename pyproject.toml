@@ -20,6 +20,9 @@ dependencies = [
 
 [project.optional-dependencies]
 nn = ["torch>=2.5", "pytabkit>=1.5"]
+tfm = [
+    "tabicl>=2.2.1",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "ipykernel>=6.29"]
