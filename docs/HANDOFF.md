@@ -12,16 +12,19 @@ need an elevated takeown (user has the command).
 - Rejected this session: te_hier (inconclusive), pair TE (E0020), original-data features (E0021). Stackers: all fitted ones within 1e-5.
 
 ## In flight
-- Nested check B0001 fold 0 DONE: nested 0.8369496 vs standard 0.8369494 (no measurable meta-leak).
-- Nothing running. E0022 rejected (max_bin 4096: −0.00006, 0/5; add-one ≈0).
+- Nothing running.
 
-## Next actions (differentiation, by expected add-one value)
-1. Reproduce the strongest bank family ourselves (zebra k8/k9: hierarchical EB staircase per-value TE + exact pair tokens + 3-way residual
-   TE, LightGBM extra-trees d5 → 0.83705) and check add-one to B0003; variants with a different inductive bias add more than copies.
-2. (done) E0022 rejected.
-3. Error analysis on B0003 OOF (experiment-analyst): where do all members fail together? Target those slices.
-4. Pin sha256 for qiuqiuh/zebra in `BANKS` (hashes are in `artifacts/banks/*.json`).
-5. Kaggle GPU (bigger NNs/TFMs) only if the user approves.
+## Findings since the B0003 benchmark (review #6)
+- Error analysis (docs/analysis/2026-12-08-b0003-errors.md): no residual structure survives OOF; residual GBM on raw features −3.7e-5.
+- Codex T022 challenge (docs/reviews/2026-12-08-codex-T022-challenge.md): 7 independent hypotheses, none beats noise.
+- E0023 zebra k8/k9 rebuild 0.83550 (rejected; add-one ≈0). E0022 max_bin rejected. Banks pinned (configs/bank_pins.json), D007.
+- Conclusion: B0003 ≈ attainable ceiling for these model classes; private-LB spread among top teams ≈ noise.
+
+## Next actions
+1. kNN residual smoothing: ONE frozen controlled test (T022 #1) on s7 with placebo; add-one on B0003.
+2. Final picks plan: A = B0003 (best CV), B = B0004 (no 10-fold bank) or nnlogit variant; decide on CV + robustness, not public LB.
+3. Recheck public notebooks/banks for genuinely new members (non-duplicate by rank corr) every few days.
+4. Kaggle GPU for TFMs only with user OK.
 
 ## Open issues
-- `--subsample` is a FRACTION. Nested outer OOFs were early-stopped on the scored fold (≈2e-5/member; review #5-6).
+- `--subsample` is a FRACTION. Sandbox-owned leftovers in ../kaggle-attrition-lab-{codex,gentf,nested,t021} need elevated takeown (user).
