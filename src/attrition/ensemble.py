@@ -33,6 +33,10 @@ def load(runs: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     for r in runs:
         o = evaluate.load_oof(r).rename(columns={"pred": r})
         t = pd.read_parquet(paths.artifact_dir("test") / f"{r}.parquet").rename(columns={"pred": r})
+        if oof is not None:  # every run must share ids, targets and the fold scheme (Codex T009b #3)
+            chk = oof[[ID, TARGET, "fold"]].merge(o[[ID, TARGET, "fold"]], on=ID, suffixes=("", "_r"))
+            if len(chk) != len(oof) or (chk[TARGET] != chk[f"{TARGET}_r"]).any() or (chk["fold"] != chk["fold_r"]).any():
+                raise ValueError(f"{r}: ids/targets/folds differ from {runs[0]}")
         oof = o if oof is None else oof.merge(o[[ID, r]], on=ID, validate="one_to_one")
         test = t if test is None else test.merge(t, on=ID, validate="one_to_one")
     return oof.sort_values(ID).reset_index(drop=True), test.sort_values(ID).reset_index(drop=True)

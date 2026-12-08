@@ -99,7 +99,10 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
                 b_tr, b_va, b_te = glm.external_margins(o.drop(columns=[TARGET]), o[TARGET].to_numpy(),
                                                         [X_tr, X_va, X_te], ds.categorical, g["C"], g["splines"])
             else:
-                b_tr, (b_va, b_te) = glm.margins(X_tr, y_tr, [X_va, X_te], ds.categorical, g["C"], g["splines"],
+                # raw features only: TE columns were cross-fitted on different inner splits (Codex T009b #2)
+                raw = [c for c in X_tr.columns if c in ds.features]
+                b_tr, (b_va, b_te) = glm.margins(X_tr[raw], y_tr, [X_va[raw], X_te[raw]], ds.categorical, g["C"],
+                                                 g["splines"],
                                                  g["inner_k"], cfg["seed"] + f)
             if g["mode"] == "feature":
                 X_tr, X_va, X_te = (d.assign(glm_margin=b.astype(np.float32))

@@ -151,3 +151,19 @@ def test_ensemble_nested_cv_records_and_beats_chance(sandbox):
         res = ensemble.run(f"B_{method}", ["T0005", "T0006"], method)
         assert res["cv_auc"] > 0.6 and len(res["fold_aucs"]) == 5
     assert {r["run_id"] for r in tracking.read_results()} >= {"B_rankavg", "B_logit", "B_hill"}
+
+
+def test_te_features_for_validation_rows_ignore_validation_labels(sandbox):
+    """Codex T009b #1: flipping validation labels must not change any transformed feature."""
+    from attrition import features
+
+    ds = data.load(with_original=False)
+    X = ds.train.drop(columns=["id", "attrition"])
+    y = ds.train["attrition"].to_numpy()
+    tr, va = np.arange(len(X)) % 5 != 0, np.arange(len(X)) % 5 == 0
+    ctx = {"numeric": ds.numeric, "categorical": ds.categorical, "seed": 0}
+    out = []
+    for yy in (y, np.where(va, 1 - y, y)):
+        _, (xv,) = features.apply_fold(X[tr], pd.Series(yy[tr]), [X[va]], ["te_num", "te_cat"], ctx)
+        out.append(xv.filter(like="te_"))
+    pd.testing.assert_frame_equal(out[0], out[1])

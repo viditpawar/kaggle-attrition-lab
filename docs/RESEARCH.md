@@ -29,6 +29,9 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H11 | Per-value and pairwise target encoding (cross-fit) | fold step `te_value`, `te_pair` | med |
 | H12 | Tabular foundation models (TabPFN/TabICL) add ensemble diversity; more context rows help | Kaggle GPU or subsampled contexts; OOF into blend | med (compute-bound on 4 GB GPU) |
 | H13 | Ridge/LogReg stacking over many diverse OOFs beats hill climbing for private-LB stability | Phase 6 nested-CV blend comparison | high (phase 6) |
+| H14 | Ridge LR on one-hot exact numeric values (per-value additive GLM) is a strong, diverse blend member (Codex T009b) | model kind logreg on numerics-as-categoricals | med |
+| H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | med |
+| H16 | Early-stopping optimism ≥1e-4 (Codex T009b) | fixed-iteration refit vs ES | med (affects final models) |
 
 ## Outcomes (append one line per tested idea)
 | Date | Run(s) | Idea | Result | Verdict |
