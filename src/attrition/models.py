@@ -116,11 +116,11 @@ class LogReg(Model):
         return self.model.predict_proba(self._prep(X))[:, 1]
 
 
-def _lazy_nn(class_name: str):
+def _lazy_nn(class_name: str, module: str = "nn_models"):
     def create(params: dict, categorical: list[str], device: str, seed: int) -> Model:
-        from attrition import nn_models
+        from importlib import import_module
 
-        return getattr(nn_models, class_name)(params, categorical, device, seed)
+        return getattr(import_module(f"attrition.{module}"), class_name)(params, categorical, device, seed)
 
     return create
 
@@ -128,6 +128,7 @@ def _lazy_nn(class_name: str):
 REGISTRY = {
     "lgbm": LGBM, "xgb": XGB, "catboost": CatB, "logreg": LogReg,
     "realmlp": _lazy_nn("RealMLP"), "tabm": _lazy_nn("TabM"),
+    "gentf": _lazy_nn("GenTF", "gentf"),
 }
 
 
