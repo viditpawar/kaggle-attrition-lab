@@ -111,7 +111,19 @@ class LogReg(Model):
         return self.model.predict_proba(X)[:, 1]
 
 
-REGISTRY: dict[str, type[Model]] = {"lgbm": LGBM, "xgb": XGB, "catboost": CatB, "logreg": LogReg}
+def _lazy_nn(class_name: str):
+    def create(params: dict, categorical: list[str], device: str, seed: int) -> Model:
+        from attrition import nn_models
+
+        return getattr(nn_models, class_name)(params, categorical, device, seed)
+
+    return create
+
+
+REGISTRY = {
+    "lgbm": LGBM, "xgb": XGB, "catboost": CatB, "logreg": LogReg,
+    "realmlp": _lazy_nn("RealMLP"), "tabm": _lazy_nn("TabM"),
+}
 
 
 def make(kind: str, params: dict, categorical: list[str], device: str, seed: int) -> Model:
