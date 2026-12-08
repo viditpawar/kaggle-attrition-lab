@@ -6,7 +6,7 @@ need an elevated takeown (user has the command).
 ## State (numbers: PROJECT_STATE results block)
 - **Benchmark = B0003** (review #5-1): ordinary OOF logit stack (shared folds, NOT nested) of 71 de-duplicated members: ours + 4 CC0 banks
   imported by `attrition.banks` (dimitrios, qiuqiuh: folds verified bijective; zebra5: folds declared; zebra10: 10-fold, flagged).
-  Submission file built (`submissions/B0003.csv`), not yet submitted. B0002 public 0.83870 (offset +0.00125).
+  Public: B0003 **0.83888** (best, ≈#122), B0004 0.83884, B0002 0.83870.
 - **Our own members add nothing** to the bank stack (LOO −0.00001). New work is judged by add-one contribution to the B0003 set.
 - GenTF E0019 (d128×3, 10 ep): CV 0.83170, contribution 0 → deprioritized (public GenTF also adds only +0.00003).
 - Rejected this session: te_hier (inconclusive), pair TE (E0020), original-data features (E0021). Stackers: all fitted ones within 1e-5.
@@ -18,7 +18,7 @@ need an elevated takeown (user has the command).
 - Error analysis (docs/analysis/2026-12-08-b0003-errors.md): no residual structure survives OOF; residual GBM on raw features −3.7e-5.
 - Codex T022 challenge (docs/reviews/2026-12-08-codex-T022-challenge.md): 7 independent hypotheses, none beats noise.
 - E0023 zebra k8/k9 rebuild 0.83550 (rejected; add-one ≈0). E0022 max_bin rejected. Banks pinned (configs/bank_pins.json), D007.
-- Conclusion: B0003 ≈ attainable ceiling for these model classes; private-LB spread among top teams ≈ noise.
+- Review #7: NOT finalizing; differentiation phase (T023–T026 in ROADMAP).
 
 ## Next actions
 1. kNN residual smoothing: ONE frozen controlled test (T022 #1) on s7 with placebo; add-one on B0003.
