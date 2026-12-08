@@ -1,0 +1,144 @@
+"""Run one experiment from a YAML config: per-fold fit -> OOF + test preds -> results.csv + registry.jsonl.
+
+    uv run python -m attrition.train --config configs/experiments/E0001.yaml
+    uv run python -m attrition.train --config configs/experiments/E0001.yaml --seed 43   # run id E0001.s43
+    uv run python -m attrition.train --config ... --subsample 0.2 --no-record             # quick smoke/benchmark
+
+Config keys: id, parent, hypothesis, model{kind, params, device}, features{steps, original}, cv{folds}, seed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from attrition import ID, TARGET, cv, data, evaluate, features, manifest, models, paths, tracking
+
+
+def load_config(path: str | Path) -> dict:
+    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    cfg.setdefault("parent", None)
+    cfg.setdefault("seed", 42)
+    cfg.setdefault("features", {})
+    cfg["features"].setdefault("steps", [])
+    cfg["features"].setdefault("original", "none")
+    cfg.setdefault("cv", {}).setdefault("folds", "skf_k5_s42")
+    cfg["model"].setdefault("params", {})
+    cfg["model"].setdefault("device", "cpu")
+    return cfg
+
+
+def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True, subsample: float | None = None,
+        overwrite: bool = False, config_path: str = "", verify_manifest: bool = True) -> dict:
+    t0 = time.time()
+    run_id = cfg["id"] if cfg["seed"] == cfg.get("_base_seed", cfg["seed"]) else f"{cfg['id']}.s{cfg['seed']}"
+    if record and tracking.run_exists(run_id) and not overwrite:
+        raise FileExistsError(f"run {run_id} already recorded; bump the id (results are append-only)")
+    if verify_manifest and (problems := manifest.verify()):
+        raise RuntimeError("data manifest check failed: " + "; ".join(problems))
+
+    ds = data.load(with_original=cfg["features"]["original"] != "none")
+    features.validate_steps(cfg["features"]["steps"])
+    train, test = ds.train, ds.test
+    fold = cv.load_folds(cfg["cv"]["folds"], train[ID])
+    if subsample:
+        keep = np.random.default_rng(0).random(len(train)) < subsample
+        train, fold = train.loc[keep].reset_index(drop=True), fold[keep]
+
+    # Label-free global steps on train+test (original excluded: different distribution).
+    ctx = {"features": ds.features, "categorical": ds.categorical, "numeric": ds.numeric}
+    n_tr = len(train)
+    both = features.apply_global(pd.concat([train.drop(columns=[TARGET]), test], ignore_index=True),
+                                 cfg["features"]["steps"], ctx)
+    X_all = both.drop(columns=[ID])
+    X, X_test = X_all.iloc[:n_tr].reset_index(drop=True), X_all.iloc[n_tr:].reset_index(drop=True)
+    y = train[TARGET].to_numpy()
+    use_orig = cfg["features"]["original"] == "rows" and ds.original is not None
+    if use_orig:
+        X_orig = features.apply_global(ds.original.drop(columns=[TARGET]).copy(), [], ctx)
+        X_orig = X_orig.reindex(columns=X.columns)
+        y_orig = ds.original[TARGET].to_numpy()
+        X, X_test, X_orig = (d.assign(is_orig=np.int8(v)) for d, v in ((X, 0), (X_test, 0), (X_orig, 1)))
+
+    oof = np.zeros(n_tr, dtype=np.float64)
+    test_pred = np.zeros(len(X_test), dtype=np.float64)
+    infos = []
+    m_cfg = cfg["model"]
+    k = int(fold.max()) + 1
+    for f in range(k):
+        tr, va = fold != f, fold == f
+        X_tr, y_tr = X.loc[tr], y[tr]
+        if use_orig:  # original rows go to the TRAINING side only, never validation
+            X_tr, y_tr = pd.concat([X_tr, X_orig], ignore_index=True), np.r_[y_tr, y_orig]
+        X_tr, (X_va, X_te) = features.apply_fold(X_tr, pd.Series(y_tr), [X.loc[va], X_test],
+                                                 cfg["features"]["steps"], ctx)
+        model = models.make(m_cfg["kind"], m_cfg["params"], ds.categorical, m_cfg["device"], cfg["seed"] + f)
+        info = model.fit(X_tr, y_tr, X_va, y[va])
+        oof[va] = model.predict(X_va)
+        test_pred += model.predict(X_te) / k
+        info["auc"] = evaluate.auc(y[va], oof[va])
+        infos.append(info)
+        print(f"  [{run_id}] fold {f}: auc={info['auc']:.5f} {json.dumps({x: v for x, v in info.items() if x != 'auc'})}")
+
+    fa = [i["auc"] for i in infos]
+    res = {"run_id": run_id, "cv_auc": evaluate.auc(y, oof), "fold_mean": float(np.mean(fa)),
+           "fold_std": float(np.std(fa, ddof=1)), "fold_aucs": fa, "runtime_sec": round(time.time() - t0, 1)}
+    print(f"[{run_id}] CV AUC {res['cv_auc']:.5f} (folds {res['fold_mean']:.5f} ± {res['fold_std']:.5f}) "
+          f"in {res['runtime_sec']}s{'  [NOT RECORDED]' if not record else ''}")
+    if not record:
+        return res
+
+    oof_df = pd.DataFrame({ID: train[ID].to_numpy(), TARGET: y, "fold": fold, "pred": oof})
+    oof_df.to_parquet(paths.artifact_dir("oof") / f"{run_id}.parquet", index=False)
+    pd.DataFrame({ID: test[ID].to_numpy(), "pred": test_pred}).to_parquet(
+        paths.artifact_dir("test") / f"{run_id}.parquet", index=False)
+    tracking.append_result({
+        "run_id": run_id, "date_utc": tracking.now_utc(), "agent": agent, "parent": cfg["parent"] or "",
+        "model": m_cfg["kind"] + (f"[{m_cfg['device']}]" if m_cfg["device"] != "cpu" else ""),
+        "features": "+".join(cfg["features"]["steps"]) or "raw", "original": cfg["features"]["original"],
+        "folds": cfg["cv"]["folds"], "seed": cfg["seed"], "cv_auc": f"{res['cv_auc']:.6f}",
+        "fold_mean": f"{res['fold_mean']:.6f}", "fold_std": f"{res['fold_std']:.6f}",
+        "fold_aucs": ";".join(f"{a:.6f}" for a in fa), "public_lb": "", "status": "new",
+        "note": note or cfg.get("hypothesis", "")[:120],
+    })
+    tracking.append_registry({
+        **res, "date_utc": tracking.now_utc(), "agent": agent, "config_path": config_path, "config": cfg,
+        "config_hash": tracking.config_hash(cfg), **tracking.git_state(), "folds_sha": cv.folds_sha(cfg["cv"]["folds"]),
+        "manifest_sha": manifest.sha256(paths.manifest_path())[:16] if paths.manifest_path().exists() else "",
+        "versions": tracking.versions(), "n_features": int(X.shape[1]), "fold_info": infos,
+        "artifacts": {"oof": f"artifacts/oof/{run_id}.parquet", "test": f"artifacts/test/{run_id}.parquet"},
+    })
+    return res
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--seed", type=int)
+    ap.add_argument("--device", choices=["cpu", "gpu"])
+    ap.add_argument("--agent", default="claude")
+    ap.add_argument("--note", default="")
+    ap.add_argument("--subsample", type=float)
+    ap.add_argument("--no-record", action="store_true")
+    ap.add_argument("--overwrite", action="store_true")
+    a = ap.parse_args()
+    cfg = load_config(a.config)
+    cfg["_base_seed"] = cfg["seed"]
+    if a.seed is not None:
+        cfg["seed"] = a.seed
+    if a.device:
+        cfg["model"]["device"] = a.device
+    if a.subsample and not a.no_record:
+        ap.error("--subsample runs are not comparable; use --no-record")
+    run(cfg, agent=a.agent, note=a.note, record=not a.no_record, subsample=a.subsample,
+        overwrite=a.overwrite, config_path=a.config)
+
+
+if __name__ == "__main__":
+    main()

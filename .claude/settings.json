@@ -1,0 +1,68 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run *)",
+      "Bash(uv sync*)",
+      "Bash(uv add *)",
+      "Bash(uv lock*)",
+      "Bash(kaggle competitions files *)",
+      "Bash(kaggle competitions download *)",
+      "Bash(kaggle competitions leaderboard *)",
+      "Bash(kaggle competitions submissions *)",
+      "Bash(kaggle competitions pages *)",
+      "Bash(kaggle competitions topics *)",
+      "Bash(kaggle competitions submission-limits *)",
+      "Bash(kaggle competitions topic-messages *)",
+      "Bash(kaggle datasets files *)",
+      "Bash(kaggle datasets download *)",
+      "Bash(kaggle datasets list *)",
+      "Bash(kaggle kernels list *)",
+      "Bash(kaggle kernels pull *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git worktree *)",
+      "Bash(git merge *)",
+      "Bash(git branch *)",
+      "Bash(git push)",
+      "Bash(git push origin main)",
+      "Bash(git push origin codex/*)",
+      "Bash(codex exec *)",
+      "Bash(nvidia-smi*)"
+    ],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push *--force*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(kaggle competitions submit*)",
+      "Bash(gh repo edit*)",
+      "Bash(gh repo delete*)",
+      "Bash(codex exec *dangerously*)",
+      "Bash(rm -rf *)"
+    ],
+    "deny": [
+      "Read(~/.kaggle/**)",
+      "Read(~/.codex/auth.json)",
+      "Read(./.env*)",
+      "Bash(cat ~/.kaggle*)",
+      "Bash(cat ~/.codex/auth*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_start.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

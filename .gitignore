@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- kaggle-attrition-lab ----
+# Competition data, derived artifacts and submissions never go to Git
+data/
+artifacts/
+submissions/*
+!submissions/.gitkeep
+catboost_info/
+*.parquet
+*.feather
+*.pkl
+*.joblib
+# Credentials and local-only agent state
+kaggle.json
+access_token
+.env*
+.claude/settings.local.json
+*.transcript*
+transcripts/
+# Codex worktrees (created next to the repo, ignored defensively)
+*-codex/
