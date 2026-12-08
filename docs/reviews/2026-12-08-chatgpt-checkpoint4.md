@@ -25,3 +25,15 @@ Scope: repo at ffbe3a9 (s7 confirmations, intel register, te_hier, GenTF merge).
 | 7 | Adopted | HANDOFF rewritten + `report --update-state` in this batch; the handoff skill runs after every experiment batch |
 | 8 | Adopted | `report` shows runtime; `ensemble --ablate` prints each member's leave-one-out contribution to the blend |
 | 9 | Adopted | unchanged |
+
+## Status update — 2026-12-08 (review re-sent by the user; no new items)
+| # | Status now |
+|---|---|
+| 1 | `attrition.nested` merged (Codex T020; 28/28 tests; train refactor byte-identical); running on B0001 outer fold 0. For bank stacks (members not refittable) the parameter-free rankavg is the leak-free floor: B0002 logit 0.83745 vs rankavg 0.83721 |
+| 2 | Done: single-fold benchmark before full training (131 s/epoch, 689 MiB); `val_every` added (last epoch only by default). Kaggle GPU still awaiting user OK |
+| 3 | Measured (fold 0): selected-pair TE train−val AUC gap +0.0004 vs −0.0008 for te_num controls, within single-fold noise; E0020 rejected for GBDT anyway |
+| 4 | First CC0 bank imported with verification (`attrition.banks`): identical folds, 17/17 AUCs reproduced → B0002 CV 0.83745, public 0.83870. Next banks get de-duplicated by OOF rank correlation (≥0.999 = same model) before import |
+| 5 | GenTF E0019 training; RealMLP/TabM retraining next (bank versions beat ours by 0.0005–0.0007) |
+| 6 | Done: E0021 rejected (−0.00020, 0/5) |
+| 7 | Done: HANDOFF rewritten, PROJECT_STATE regenerated after each batch |
+| 8 | Done: runtime (min) column in `report`; `ensemble --ablate` leave-one-out contributions |
