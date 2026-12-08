@@ -26,3 +26,9 @@ open risks, proposed doc text (if any). Disagree with the plan when you have a t
    Re-run any metric Codex reports on the main worktree before recording it.
 4. Merge with `git merge --no-ff codex/T###-<slug>`, then `git worktree remove ../kaggle-attrition-lab-codex` and `git branch -d codex/T###-<slug>`.
 5. Triage the recommendations in `docs/reviews/` (review-triage skill). Never use `--dangerously-bypass-approvals-and-sandbox`.
+
+**Known constraints (learned T011, 2026-12-07):** in `workspace-write` on Windows, Codex cannot commit in a linked worktree
+(git metadata lives in the main repo's `.git`, outside its writable root) and cannot execute `uv.exe`. It runs `.venv\Scripts\python`
+directly. Expect uncommitted changes; the lead reviews, commits on the branch, verifies with **the main env** (`uv run pytest` from the
+main checkout after merge, or a Windows-style `UV_PROJECT_ENVIRONMENT=D:/...`), then merges. Never chain `pytest | tail && git merge`:
+the pipe hides the failure exit code.

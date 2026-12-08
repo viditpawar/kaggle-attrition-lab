@@ -18,21 +18,21 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Active
 | ID | Task | Owner | Files |
 |---|---|---|---|
-| T001 | MVP workspace, memory docs, Claude/Codex config | claude | all (bootstrap) |
-| T002 | Accept competition rules on kaggle.com | user | — |
+| T012 | Experiments E0002–E0004 (depth, additivity, GLM init) | claude | configs/experiments |
+
 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T003 | Download data, build manifest, schema/dtype review | claude |
-| T004 | Adversarial validation train↔test, original↔synthetic; duplicates; ID↔target/feature patterns | claude |
-| T005 | Create folds `skf_k5_s42` (+ `skf_k5_s7` for re-confirmation) | claude |
-| T006 | E0001 LightGBM baseline + seeds 43/44 (σ_seed) | claude |
 | T007 | Hardware benchmark: LGBM-CPU vs XGB/CatBoost CPU/GPU | claude |
-| T008 | Probe original label rule (LR/shallow trees on original; transfer to competition data) | claude |
 | T009 | Codex challenge #1: CV/leakage design review (read-only) | codex |
-| T010 | External research sweep (sources → RESEARCH "External sources") | claude |
 
 ## Done
+| T008 | Original label probe (H01) | RESEARCH outcomes |
+| T010 | External research sweep (first pass) | RESEARCH external sources |
 | ID | Task | Evidence |
 |---|---|---|
+| T001 | MVP workspace | commits 9ba4de1, 3539a9b |
+| T003–T005 | Data download, manifest, validation, folds locked | 72e5ac7; RESEARCH T004 row |
+| T006 | E0001 baseline + σ_seed | results.csv; D006 |
+| T011 | RealMLP + TabM wrappers (Codex, reviewed) | 7ff730f; tests 20/20 |
