@@ -140,3 +140,14 @@ def test_submission_build_and_validate(sandbox):
     assert submission.validate(sub.iloc[:-1], sample)
     assert submission.validate(sub.assign(attrition=1.5), sample)
     assert submission.validate(sub.rename(columns={"attrition": "target"}), sample)
+
+
+def test_ensemble_nested_cv_records_and_beats_chance(sandbox):
+    from attrition import ensemble
+
+    train.run(cfg("T0005"))
+    train.run(cfg("T0006", seed=7))
+    for method in ("rankavg", "logit", "hill"):
+        res = ensemble.run(f"B_{method}", ["T0005", "T0006"], method)
+        assert res["cv_auc"] > 0.6 and len(res["fold_aucs"]) == 5
+    assert {r["run_id"] for r in tracking.read_results()} >= {"B_rankavg", "B_logit", "B_hill"}

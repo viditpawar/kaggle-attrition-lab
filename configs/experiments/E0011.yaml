@@ -1,0 +1,10 @@
+id: E0011
+parent: E0002
+hypothesis: "RealMLP (pytabkit, GPU) reaches ~GBDT-level CV and adds ensemble diversity (low OOF correlation)."
+seed: 42
+model:
+  kind: realmlp
+  device: gpu
+  params: {n_epochs: 20, batch_size: 1024}
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}

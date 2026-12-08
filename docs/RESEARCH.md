@@ -44,6 +44,8 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0005 vs E0002 | H05 te_num (cross-fitted per-value TE of numerics) | 0.83622, Δ+0.00023, p=5e-5, 5/5. **Public LB 0.83783** (offset LB−CV +0.00161) | **accepted** |
 | 2026-12-07 | E0006 vs E0002 | Depth 2 (4 leaves) | 0.83615, Δ+0.00016, p=6e-6, 5/5 → shallower keeps helping; low-order interactions | **accepted** |
 | 2026-12-07 | E0007 vs E0002 | XGBoost depth 3, GPU (RTX 3050) | 0.83598, Δ−0.00002, p=0.69. Runtime 61 s vs LGBM-CPU 199 s → **use XGB-GPU for fast iteration** (T007 partial) | inconclusive (equivalent) |
+| 2026-12-07 | E0008 vs E0002 | CatBoost depth 4, GPU | 0.83617, Δ+0.00018, p=0.0024, 5/5; OOF Spearman vs others 0.995–0.997 (most diverse so far) | **accepted** (as a blend member) |
+| 2026-12-07 | blend probe (not recorded) | Blend E0005+E0006+E0007+E0008, weights fitted out-of-fold | rankavg 0.83649 · logit 0.83657 · hill 0.83656 (picks E0005+E0008 50/50) → +0.00035 over best single | blending pays; diversity > more similar GBDTs |
 
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
