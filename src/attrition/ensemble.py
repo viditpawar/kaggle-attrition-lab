@@ -81,10 +81,7 @@ class Blender:
         return R @ self.w
 
 
-def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str = "", record: bool = True) -> dict:
-    t0 = time.time()
-    oof, test = load(runs)
-    X, y, folds = oof[runs].to_numpy(), oof[TARGET].to_numpy(), oof["fold"].to_numpy()
+def _nested_cv(X: np.ndarray, y: np.ndarray, folds: np.ndarray, method: str, C: float):
     nested = np.zeros(len(y))
     for f in np.unique(folds):  # weights never see the fold they are scored on
         b = Blender(method, C).fit(X[folds != f], y[folds != f])
@@ -93,7 +90,29 @@ def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str =
         for f in np.unique(folds):
             nested[folds == f] = _rank01(nested[folds == f])
     fa = [evaluate.auc(y[folds == f], nested[folds == f]) for f in np.unique(folds)]
-    pooled = evaluate.auc(y, nested)
+    return nested, fa, evaluate.auc(y, nested)
+
+
+def ablate(runs: list[str], method: str, C: float = 1.0) -> dict[str, float]:
+    """Leave-one-out contribution of each member: blend CV with all members minus blend CV without it."""
+    oof, _ = load(runs)
+    y, folds = oof[TARGET].to_numpy(), oof["fold"].to_numpy()
+    full = _nested_cv(oof[runs].to_numpy(), y, folds, method, C)[2]
+    out = {}
+    for r in runs:
+        rest = [x for x in runs if x != r]
+        out[r] = full - _nested_cv(oof[rest].to_numpy(), y, folds, method, C)[2]
+    print(f"blend of {len(runs)} ({method}): {full:.5f}; leave-one-out contribution:")
+    for r, d in sorted(out.items(), key=lambda kv: -kv[1]):
+        print(f"  {r:<12} {d:+.6f}")
+    return out
+
+
+def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str = "", record: bool = True) -> dict:
+    t0 = time.time()
+    oof, test = load(runs)
+    X, y, folds = oof[runs].to_numpy(), oof[TARGET].to_numpy(), oof["fold"].to_numpy()
+    nested, fa, pooled = _nested_cv(X, y, folds, method, C)
     final = Blender(method, C).fit(X, y)
     test_pred = final.predict(test[runs].to_numpy())
     if method != "logit":
@@ -122,13 +141,19 @@ def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str =
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--id", required=True)
+    ap.add_argument("--id", help="blend run id (required unless --ablate)")
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--method", choices=["rankavg", "logit", "hill"], default="logit")
     ap.add_argument("--C", type=float, default=1.0)
     ap.add_argument("--note", default="")
     ap.add_argument("--no-record", action="store_true")
+    ap.add_argument("--ablate", action="store_true", help="print each member's leave-one-out contribution; no record")
     a = ap.parse_args()
+    if a.ablate:
+        ablate(a.runs, a.method, a.C)
+        return
+    if not a.id:
+        ap.error("--id is required")
     run(a.id, a.runs, a.method, a.C, a.note, record=not a.no_record)
 
 

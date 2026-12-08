@@ -32,7 +32,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H14 | Ridge LR on one-hot exact numeric values (per-value additive GLM) is a strong, diverse blend member (Codex T009b) | model kind logreg on numerics-as-categoricals | med |
 | H17 | Hierarchical per-value TE (exact value shrunk toward integer-part rate) + digit TE beats flat te_num | `te_hier` fold step | tested E0017/E0018: inconclusive (+0.00005–7); keep as optional blend member |
 | H18 | GenTF class-conditional generative transformer LLR adds diversity | Codex T014 implementation, then GPU runs | high (cost: hours) |
-| H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | med |
+| H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | tested E0020 (screened, 16 bins): rejected −0.00012 for GBDT; pairs may still serve a GA2M-style LR |
 | H16 | Early-stopping optimism ≥1e-4 (Codex T009b) | fixed-iteration refit vs ES | med (affects final models) |
 
 ## Outcomes (append one line per tested idea)
@@ -64,6 +64,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0006.f7 vs E0009.f7 | Re-confirm te_num on 2nd fold scheme skf_k5_s7 | 0.83609→0.83635, Δ+0.00025, p=7.8e-7, 4/5 (s42 Δ was +0.00020) | **confirmed** |
 | 2026-12-08 | E0008.f7 vs E0015.f7 | Re-confirm te_num on CatBoost d4 GPU, skf_k5_s7 | 0.83620→0.83647, Δ+0.00027, p=1.2e-7, 5/5 (s42 Δ was +0.00025) | **confirmed** |
 | 2026-12-08 | E0014 vs E0017 / E0018 | H17 hierarchical per-value TE + decimal-digit TE (te_hier), alone / added to te_num, XGB-GPU d2 | 0.83636→0.83643 (Δ+0.00007, p=0.066, 3/5) / 0.83641 (Δ+0.00005, p=0.14, 4/5) | inconclusive: hierarchy adds little beyond flat per-value TE at 700k rows (cells are already large) |
+| 2026-12-08 | E0014 vs E0020 | H15 pairs screened inside each training fold (excess chi-square vs additive log-odds) + cross-fit TE on 16-bin pair keys, k=10, XGB d2 | 0.83636→0.83624, Δ−0.00012, p=0.026, 1/5 | **rejected**. Optimism check (review #4-3, fold 0): selected-pair TE AUC train−val gap +0.0004 mean (max +0.0013) vs −0.0008 for te_num controls: small, within single-fold noise; the loss is more likely redundancy with depth-2 trees (coarse pair cells compete with exact per-value splits). Pairs picked: burnout×{wlb, engagement, performance, work_mode, overtime}, manager_support×engagement |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources

@@ -26,6 +26,42 @@ def count_encode(df: pd.DataFrame, ctx: dict) -> pd.DataFrame:
     return df
 
 
+def _original() -> pd.DataFrame:
+    from attrition import TARGET, data
+
+    o = data._read_csv_cached("original").copy()
+    o = o.drop(columns=[c for c in ("employee_id",) if c in o.columns])
+    o[TARGET] = data.encode_target(o[TARGET])
+    return o
+
+
+def orig_te(df: pd.DataFrame, ctx: dict) -> pd.DataFrame:
+    """H19: features learned from the ORIGINAL dataset's labels only (external; no competition labels):
+    per-value attrition rate of each feature (shrunk to the original prior, m = orig_m) and the margin of
+    a logistic regression fitted on the original. Safe to apply to train+test as a global step."""
+    import numpy as np
+
+    from attrition import TARGET, glm
+
+    o = ctx.get("_original")
+    if o is None:
+        o = ctx["_original"] = _original()
+    y = o[TARGET].to_numpy(dtype="float64")
+    prior, m = y.mean(), float(ctx.get("params", {}).get("orig_m", 20.0))
+    new = {}
+    def key(s: pd.Series, c: str) -> pd.Series:  # float32 (train) vs float64 (original CSV) -> rounded floats
+        return s.astype("float64").round(3) if c in ctx["numeric"] else s.astype(str)
+
+    for c in ctx["features"]:
+        g = pd.DataFrame({"k": key(o[c], c).to_numpy(), "y": y}).groupby("k")["y"].agg(["sum", "count"])
+        rate = (g["sum"] + m * prior) / (g["count"] + m)
+        new[f"ote_{c}"] = key(df[c], c).map(rate).astype("float64").fillna(prior).to_numpy(dtype="float32")
+    cols = [c for c in ctx["features"] if c in o.columns]
+    lr = glm.pipeline(o[cols], ctx["categorical"], C=1.0, seed=0).fit(o[cols], y.astype(int))
+    new["orig_lr"] = lr.decision_function(df[cols]).astype(np.float32)
+    return df.assign(**new)
+
+
 def _key(df: pd.DataFrame, cols: list[str]) -> pd.Series:
     out = df[cols[0]].astype(str)
     for c in cols[1:]:
@@ -200,7 +236,7 @@ def te_pair_auto(tr, y_tr, others, ctx):
     return tr, others
 
 
-GLOBAL_STEPS: dict[str, GlobalStep] = {"count": count_encode}
+GLOBAL_STEPS: dict[str, GlobalStep] = {"count": count_encode, "orig_te": orig_te}
 FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair, "te_hier": te_hier,
                                  "te_pair_auto": te_pair_auto}
 

@@ -208,7 +208,8 @@ class GenTF(Model):
         val_tokens = self.tokenizer.transform(X_va) if X_va is not None and y_va is not None else None
         val_auc = []
         train_time = 0.0
-        for _ in range(n_epochs):
+        val_every = int(self.params.get("val_every", 0))  # 0 = validate after the last epoch only
+        for epoch in range(n_epochs):
             if use_cuda:
                 torch.cuda.synchronize(self._device)
             start = perf_counter()
@@ -228,7 +229,8 @@ class GenTF(Model):
             if use_cuda:
                 torch.cuda.synchronize(self._device)
             train_time += perf_counter() - start
-            if val_tokens is not None:
+            last = epoch == n_epochs - 1
+            if val_tokens is not None and (last or (val_every and (epoch + 1) % val_every == 0)):
                 val_auc.append(float(roc_auc_score(y_va, self._predict_tokens(val_tokens))))
         return {"val_auc": val_auc, "train_time_sec": train_time}
 
