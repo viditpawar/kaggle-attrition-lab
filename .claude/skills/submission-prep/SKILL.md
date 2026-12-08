@@ -7,7 +7,7 @@ description: Prepare a Kaggle submission file and ask the user for approval befo
 2. `uv run python -m attrition.submission build <RUN>`, which writes and validates `submissions/<RUN>.csv`.
 3. **STOP and ask the user**, showing: run id, CV AUC, fold sd, what it adds over the last submission, remaining daily subs
    (`kaggle competitions submission-limits playground-series-s6e12`). Submitting without an explicit "yes" in this conversation is forbidden.
-4. After approval: `kaggle competitions submit -c playground-series-s6e12 -f submissions/<RUN>.csv -m "<RUN> cv=<auc>"`.
+4. The USER submits manually on the website (Submit Prediction). Give them the full file path, a description `<RUN> cv=<auc>`, and an estimated public score/rank with uncertainty. Never run `kaggle competitions submit`.
 5. Poll `kaggle competitions submissions playground-series-s6e12 | head -5`, then
    `uv run python -m attrition.report --set <RUN> public_lb=<score>`. Note the CV↔LB pair in PROJECT_STATE key numbers. Commit.
 Final picks (Dec 30–31): A = best CV ensemble, B = robust hedge. Never choose by public LB inside noise.

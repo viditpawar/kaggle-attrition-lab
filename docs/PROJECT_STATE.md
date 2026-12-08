@@ -18,7 +18,7 @@ _No experiments recorded yet._
 | Paired DeLong SE (full OOF) | ≈5.4e-5 | E0001 vs E0001.s43 |
 | LB noise sd (absolute AUC) | public 0.00191 · private 0.00083 | 200 OOF resamples (D006) |
 | Public-LB paired diff sd (near-identical models) | 0.00016 | same |
-| CV ↔ public LB agreement | no submissions yet | — |
+| CV ↔ public LB agreement | E0005: CV 0.836224 → public 0.83783 (offset +0.00161) | user submission 2026-12-07 |
 | Public LB reference (Dec 7) | #1 0.83945, #20 0.83897 | `kaggle competitions leaderboard`, 2026-12-07 |
 
 ## Blockers

@@ -41,6 +41,9 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0002 vs E0001 | Shallow trees: max_depth 3, 7 leaves | 0.83599 vs 0.83556, Δ+0.00043, p=5e-14, 5/5 | **accepted** |
 | 2026-12-07 | E0003 vs E0002 | Purely additive (depth-1 stumps) | 0.83560, Δ−0.00039, p=1e-9, 0/5 → **interactions exist on 700k rows** (answers review item 6; H01's "linear" conclusion held only on the 5k original) | rejected |
 | 2026-12-07 | E0004 vs E0002 | H08 GLM init score (linear LR, cross-fitted) + depth 3 | 0.83608, Δ+0.00009, p=0.062, 4/5 | inconclusive (try spline GLM / lower LR) |
+| 2026-12-07 | E0005 vs E0002 | H05 te_num (cross-fitted per-value TE of numerics) | 0.83622, Δ+0.00023, p=5e-5, 5/5. **Public LB 0.83783** (offset LB−CV +0.00161) | **accepted** |
+| 2026-12-07 | E0006 vs E0002 | Depth 2 (4 leaves) | 0.83615, Δ+0.00016, p=6e-6, 5/5 → shallower keeps helping; low-order interactions | **accepted** |
+| 2026-12-07 | E0007 vs E0002 | XGBoost depth 3, GPU (RTX 3050) | 0.83598, Δ−0.00002, p=0.69. Runtime 61 s vs LGBM-CPU 199 s → **use XGB-GPU for fast iteration** (T007 partial) | inconclusive (equivalent) |
 
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
