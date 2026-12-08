@@ -37,6 +37,10 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 
 | 2026-12-07 | T004 (scratch) | Data validation before locking folds | train 699,689 / test 299,867, 27 features (7 cat), 0 nulls, pos rate 0.17792. Adversarial AUC train↔test **0.5011** (no shift); synthetic↔original 0.7827. 0 duplicates (within train, train↔test, train↔original). AUC(id→target) 0.4994, flat rate across id deciles. Numeric values ≈100% on the original's value grid (monthly_income 98.2%); test has no new category values. | Random StratifiedKFold valid → folds `skf_k5_s42` (+`skf_k5_s7`) locked |
 | 2026-12-07 | H09 (scratch) | Integer "staircase" in decimal score columns | Integer vs non-integer target rates differ globally (e.g. last_review_score 0.147 vs 0.184, manager_support 0.147 vs 0.182), but local contrast vs ±0.1 neighbours is small and of mixed sign (−0.035…+0.026). Big masses at clip bounds (burnout_score=1.0: 23,437 rows, rate 0.011) → NumPy `clip` artifacts, which trees can already isolate. | H09 weak as a standalone; subsumed by per-value encoding (H05/H11). Low priority |
+| 2026-12-07 | E0001 (+s43,s44) | LGBM baseline, 31 leaves, raw features | CV 0.835561 / 0.835558 / 0.835552 (σ_seed 4.2e-6), fold sd 0.00056, ~1 min/run | baseline |
+| 2026-12-07 | E0002 vs E0001 | Shallow trees: max_depth 3, 7 leaves | 0.83599 vs 0.83556, Δ+0.00043, p=5e-14, 5/5 | **accepted** |
+| 2026-12-07 | E0003 vs E0002 | Purely additive (depth-1 stumps) | 0.83560, Δ−0.00039, p=1e-9, 0/5 → **interactions exist on 700k rows** (answers review item 6; H01's "linear" conclusion held only on the 5k original) | rejected |
+| 2026-12-07 | E0004 vs E0002 | H08 GLM init score (linear LR, cross-fitted) + depth 3 | 0.83608, Δ+0.00009, p=0.062, 4/5 | inconclusive (try spline GLM / lower LR) |
 
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
