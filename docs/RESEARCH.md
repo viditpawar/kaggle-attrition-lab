@@ -49,6 +49,8 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0007 vs E0002 | XGBoost depth 3, GPU (RTX 3050) | 0.83598, Δ−0.00002, p=0.69. Runtime 61 s vs LGBM-CPU 199 s → **use XGB-GPU for fast iteration** (T007 partial) | inconclusive (equivalent) |
 | 2026-12-07 | E0008 vs E0002 | CatBoost depth 4, GPU | 0.83617, Δ+0.00018, p=0.0024, 5/5; OOF Spearman vs others 0.995–0.997 (most diverse so far) | **accepted** (as a blend member) |
 | 2026-12-07 | blend probe (not recorded) | Blend E0005+E0006+E0007+E0008, weights fitted out-of-fold | rankavg 0.83649 · logit 0.83657 · hill 0.83656 (picks E0005+E0008 50/50) → +0.00035 over best single | blending pays; diversity > more similar GBDTs |
+| 2026-12-07 | E0009 vs E0006 | depth 2 + te_num (combine accepted changes) | 0.83635, Δ+0.00020, p=1.6e-4, 5/5 (vs E0005 +0.00013, p=7e-4) → gains stack | **accepted** (best single) |
+| 2026-12-07 | E0010 vs E0009 | + te_cat (TE of categoricals) | 0.83630, Δ−0.00006, p=0.04, 0/5 | rejected |
 
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 

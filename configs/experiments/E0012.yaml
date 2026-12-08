@@ -1,0 +1,10 @@
+id: E0012
+parent: E0001
+hypothesis: "H14 (Codex): ridge logistic regression on one-hot exact values of every column (per-value additive GLM) is a strong, diverse blend member."
+seed: 42
+model:
+  kind: logreg
+  device: cpu
+  params: {numeric_as_cat: true, C: 0.05, min_frequency: 20, solver: lbfgs, max_iter: 3000}
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}

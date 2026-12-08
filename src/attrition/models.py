@@ -96,7 +96,8 @@ class LogReg(Model):
         from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
         params = dict(self.params)  # don't mutate across folds
-        cats = [c for c in self.categorical if c in X_tr]
+        self.numeric_as_cat = params.pop("numeric_as_cat", False)  # H14: one-hot every exact value
+        cats = list(X_tr.columns) if self.numeric_as_cat else [c for c in self.categorical if c in X_tr]
         nums = [c for c in X_tr.columns if c not in cats]
         pre = ColumnTransformer([
             ("cat", OneHotEncoder(handle_unknown="ignore", min_frequency=params.pop("min_frequency", 1)), cats),
@@ -104,11 +105,14 @@ class LogReg(Model):
         ])
         p = {"C": 1.0, "max_iter": 3000, **params}
         self.model = make_pipeline(pre, LogisticRegression(random_state=self.seed, **p))
-        self.model.fit(X_tr, y_tr)
+        self.model.fit(self._prep(X_tr), y_tr)
         return {}
 
+    def _prep(self, X):
+        return X.astype(str) if self.numeric_as_cat else X
+
     def predict(self, X, base=None):
-        return self.model.predict_proba(X)[:, 1]
+        return self.model.predict_proba(self._prep(X))[:, 1]
 
 
 def _lazy_nn(class_name: str):
