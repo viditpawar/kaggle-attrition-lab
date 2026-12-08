@@ -13,10 +13,10 @@
 ## In flight (background; each records itself)
 - E0021 XGB d2 + te_num + `orig_te` (original-data per-value rates + original-fitted LR margin; LR alone = 0.814 AUC on train).
 - E0019 GenTF (10 epochs, 4 orders, d128×3) queued after E0021: ~2.5 h on the RTX 3050; log `artifacts/logs/E0019.log`.
-- Codex T020: `attrition/nested.py`, strictly nested blend confirmation (brief `artifacts/logs/brief-T020.txt`, report `artifacts/logs/codex-T020.md`).
+- Nested check B0001 outer fold 0 running (`artifacts/logs/nested_B0001.log`, json `artifacts/nested/B0001_outer0.json`).
 
 ## Next actions
-1. E0021 vs E0014 (D006) → verdict. If accepted, add orig_te to CatBoost (E0015 lineage).
+1. E0021 done: rejected (orig_te −0.00020). Original data is now tested as rows, GLM init, GLM feature and lookup features: none helps.
 2. E0019: own CV, then `ensemble --ablate` with B0001 members + E0019; record a new blend if it adds.
 3. T020: review diff, commit on the branch, `uv run pytest` in main after merge; run nested check on the best blend.
 4. T017 public OOF-bank audit (review #4-4): download to an isolated folder, license, de-dup by correlation, fold check.
