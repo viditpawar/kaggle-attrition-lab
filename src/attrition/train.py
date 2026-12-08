@@ -102,8 +102,9 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
                 # raw features only: TE columns were cross-fitted on different inner splits (Codex T009b #2)
                 raw = [c for c in X_tr.columns if c in ds.features]
                 b_tr, (b_va, b_te) = glm.margins(X_tr[raw], y_tr, [X_va[raw], X_te[raw]], ds.categorical, g["C"],
-                                                 g["splines"],
-                                                 g["inner_k"], cfg["seed"] + f)
+                                                 g["splines"], g["inner_k"], cfg["seed"] + f,
+                                                 numeric_as_cat=g.get("numeric_as_cat", False),
+                                                 min_frequency=g.get("min_frequency", 20))
             if g["mode"] == "feature":
                 X_tr, X_va, X_te = (d.assign(glm_margin=b.astype(np.float32))
                                     for d, b in ((X_tr, b_tr), (X_va, b_va), (X_te, b_te)))

@@ -1,0 +1,11 @@
+id: E0013
+parent: E0009
+hypothesis: "GLMBoost: depth-2 trees boosted from a cross-fitted per-value ridge-LR margin (E0012-style) beat E0009."
+seed: 42
+model:
+  kind: lgbm
+  device: cpu
+  params: {learning_rate: 0.05, max_depth: 2, num_leaves: 4, min_child_samples: 100, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.7, reg_lambda: 1.0, n_estimators: 10000, early_stopping_rounds: 300}
+features: {steps: [te_num], original: none}
+cv: {folds: skf_k5_s42}
+glm: {mode: init, fit_on: train, C: 0.05, inner_k: 3, numeric_as_cat: true, min_frequency: 20}

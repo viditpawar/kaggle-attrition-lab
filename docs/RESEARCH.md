@@ -51,6 +51,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | blend probe (not recorded) | Blend E0005+E0006+E0007+E0008, weights fitted out-of-fold | rankavg 0.83649 · logit 0.83657 · hill 0.83656 (picks E0005+E0008 50/50) → +0.00035 over best single | blending pays; diversity > more similar GBDTs |
 | 2026-12-07 | E0009 vs E0006 | depth 2 + te_num (combine accepted changes) | 0.83635, Δ+0.00020, p=1.6e-4, 5/5 (vs E0005 +0.00013, p=7e-4) → gains stack | **accepted** (best single) |
 | 2026-12-07 | E0010 vs E0009 | + te_cat (TE of categoricals) | 0.83630, Δ−0.00006, p=0.04, 0/5 | rejected |
+| 2026-12-07 | E0012 | H14 per-value ridge LR (one-hot every exact value, C=0.05) | 0.83504 alone (additive-only ceiling ≈0.835 → interactions worth ≈0.0013); OOF ρ 0.989–0.991 vs GBDTs; logit blend E0009+E0008 0.83661 → +E0012 0.83671 | **accepted** (blend member) |
 
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 

@@ -17,7 +17,21 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, SplineTransformer, StandardScaler
 
 
-def pipeline(X: pd.DataFrame, categorical: list[str], C: float = 1.0, splines: int = 0, seed: int = 0):
+class _AsStr:
+    """Picklable transformer: cast every column to str (per-value one-hot of numerics, H14)."""
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        return X.astype(str)
+
+
+def pipeline(X: pd.DataFrame, categorical: list[str], C: float = 1.0, splines: int = 0, seed: int = 0,
+             numeric_as_cat: bool = False, min_frequency: int = 20):
+    if numeric_as_cat:
+        return make_pipeline(_AsStr(), OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=min_frequency),
+                             LogisticRegression(C=C, max_iter=5000, random_state=seed))
     cats = [c for c in categorical if c in X.columns]
     nums = [c for c in X.columns if c not in cats]
     num_steps = [SimpleImputer(strategy="median"), StandardScaler()]
@@ -29,15 +43,16 @@ def pipeline(X: pd.DataFrame, categorical: list[str], C: float = 1.0, splines: i
 
 
 def margins(X_tr: pd.DataFrame, y_tr: np.ndarray, others: list[pd.DataFrame], categorical: list[str],
-            C: float = 1.0, splines: int = 0, inner_k: int = 5, seed: int = 0) -> tuple[np.ndarray, list[np.ndarray]]:
+            C: float = 1.0, splines: int = 0, inner_k: int = 5, seed: int = 0,
+            **opts) -> tuple[np.ndarray, list[np.ndarray]]:
     """Cross-fitted margins for X_tr; full-fit margins for each frame in `others`."""
     y_tr = np.asarray(y_tr)
     m_tr = np.zeros(len(X_tr))
     skf = StratifiedKFold(inner_k, shuffle=True, random_state=seed)
     for a, b in skf.split(np.zeros(len(y_tr)), y_tr):
-        m = pipeline(X_tr, categorical, C, splines, seed).fit(X_tr.iloc[a], y_tr[a])
+        m = pipeline(X_tr, categorical, C, splines, seed, **opts).fit(X_tr.iloc[a], y_tr[a])
         m_tr[b] = m.decision_function(X_tr.iloc[b])
-    full = pipeline(X_tr, categorical, C, splines, seed).fit(X_tr, y_tr)
+    full = pipeline(X_tr, categorical, C, splines, seed, **opts).fit(X_tr, y_tr)
     return m_tr, [full.decision_function(o) for o in others]
 
 
