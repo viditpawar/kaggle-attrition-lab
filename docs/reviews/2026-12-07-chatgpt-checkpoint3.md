@@ -31,3 +31,16 @@ Scope: full repo at 12a6f2e (best blend nested CV 0.836802, public LB 0.83824). 
 | 10 | Adopted | PROJECT_STATE "Key numbers" now points to the auto-generated block for best runs; HANDOFF refreshed at each milestone |
 | 11 | Adopted | RESEARCH.md → "Competitive intelligence register" table |
 | 12 | Adopted | unchanged |
+
+## Status update — 2026-12-08 (review re-sent by the user; no new items)
+| # | Status now |
+|---|---|
+| 1 | Reviewer #4 correctly noted that the rankavg↔logit gap is not a leakage bound. Strictly nested check implemented (`attrition.nested`, Codex T020, merged); running on B0001 outer fold 0. Bank members cannot be refit, so for bank stacks the parameter-free rankavg (0.83721) is the leak-free floor |
+| 2 | Done: ES optimism ≈2e-5 (E0016) |
+| 3 | Done for te_num: confirmed on skf_k5_s7 for LGBM (+0.00025) and CatBoost (+0.00027, 5/5). Every tested hypothesis is in results.csv (22 experiments, 8 rejected/inconclusive) |
+| 4 | Done (first bank): CC0 bank `dimitriostsiakoulias/s6e12-attrition-oof-test-predictions` imported via `attrition.banks` (folds identical to skf_k5_s42, all 17 AUCs reproduced) → B0002 CV 0.83745, public 0.83870 |
+| 5 | GenTF E0019 training (Codex T014 implementation) |
+| 6 | Original-data features tested (E0021): rejected −0.00020. Pair TE (E0020): rejected for GBDT. TabM / RealMLP retraining next (bank versions beat ours by 0.0005–0.0007) |
+| 7 | New lead from the bank: exact per-value splits (XGB max_bin 4096, m016 0.83687) → E0022 queued |
+| 8 | Policy applied in `attrition/banks.py` (license, fold partition, AUC recomputation, attribution in RESEARCH) |
+| 9–12 | Unchanged / ongoing |
