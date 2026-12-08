@@ -61,6 +61,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0015 vs E0008 | CatBoost-GPU depth 4 + te_num | 0.83643, Δ+0.00025, p=7.5e-7, 5/5 | **accepted** (best single) |
 | 2026-12-07 | B0001 | Logit blend of E0014, E0009, E0015, E0008, E0012, E0013 (nested CV) | 0.83680 (9-member variant 0.83681, no gain). Estimated public LB ≈0.8384 using the +0.0016 offset | submission candidate #2 |
 | 2026-12-07 | E0016 vs E0014 | H16 early-stopping optimism: fixed 2460 trees, no ES | 0.836342 vs 0.836362, Δ−0.000019, p=6e-4, 0/5 → ES optimism ≈2e-5 | H16 resolved: immaterial at our 1e-4 decision scale |
+| 2026-12-07 | E0006.f7 vs E0009.f7 | Re-confirm te_num on 2nd fold scheme skf_k5_s7 | 0.83609→0.83635, Δ+0.00025, p=7.8e-7, 4/5 (s42 Δ was +0.00020) | **confirmed** |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources

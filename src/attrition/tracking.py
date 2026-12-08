@@ -20,7 +20,7 @@ RESULT_COLUMNS = [
     "run_id", "date_utc", "agent", "parent", "model", "features", "original", "folds", "seed",
     "cv_auc", "fold_mean", "fold_std", "fold_aucs", "public_lb", "status", "note",
 ]
-STATUSES = {"new", "baseline", "accepted", "rejected", "inconclusive", "noise", "superseded", "benchmark"}
+STATUSES = {"new", "baseline", "accepted", "rejected", "inconclusive", "noise", "superseded", "benchmark", "confirmation"}
 
 
 def now_utc() -> str:
