@@ -21,7 +21,7 @@ need an elevated takeown (user has the command).
 - Pilot scripts: scripts/pilots/ (fold0_addone, tabicl_pilot, t026_*, copula_oof, scout_banks, knn_residual).
 
 ## Next actions
-1. Own field-order transformer ensemble (lead m028): reuse GenTF tokenizer, discriminative head, ≥8 orders; gate = add-one > +2e-5.
+1. (done) FieldTF E0031/E0032: standalone 0.8357, add-one ≈0 → rejected. Last differentiation lead closed.
 2. P(top-3) simulation for final-pick strategy (OOF resampling of public/private split); picks not before Dec 28.
 3. Re-sweep banks (scripts/pilots/scout_banks.py) around Dec 11.
 
