@@ -18,21 +18,27 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Active
 | ID | Task | Owner | Files |
 |---|---|---|---|
-| T012 | Experiments E0002–E0004 (depth, additivity, GLM init) | claude | configs/experiments |
-
+| T015 | GenTF CV run (E0019) on GPU + blend contribution | claude | configs/experiments/E0019.yaml |
+| T016 | Feature experiments: te_hier (E0017/E0018), screened pair TE (E0020); second-fold confirmations | claude | configs/experiments, src/attrition/features.py |
 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T007 | Hardware benchmark: LGBM-CPU vs XGB/CatBoost CPU/GPU | claude |
-| T009 | Codex challenge #1: CV/leakage design review (read-only) | codex |
+| T017 | Public OOF-bank audit (license, provenance, fold scheme; outer-contained refits) before any stacking | claude/codex |
+| T018 | TabM GPU run; GA2M-like regularized pairwise LR | claude |
+| T019 | Final members: lower LR + seed bags; nested blend; pick A (best CV) / B (robust hedge) | claude |
 
 ## Done
-| T008 | Original label probe (H01) | RESEARCH outcomes |
-| T010 | External research sweep (first pass) | RESEARCH external sources |
 | ID | Task | Evidence |
 |---|---|---|
 | T001 | MVP workspace | commits 9ba4de1, 3539a9b |
 | T003–T005 | Data download, manifest, validation, folds locked | 72e5ac7; RESEARCH T004 row |
 | T006 | E0001 baseline + σ_seed | results.csv; D006 |
-| T011 | RealMLP + TabM wrappers (Codex, reviewed) | 7ff730f; tests 20/20 |
+| T007 | Hardware benchmark (XGB-GPU ≈3× LGBM-CPU) | RESEARCH |
+| T008 | Original label probe (H01) | RESEARCH outcomes |
+| T009 | Codex leakage audit (T009b) + triage | docs/reviews/2026-12-07-codex-leakage-audit.md |
+| T010 | External research sweep (first pass) | RESEARCH external sources |
+| T011 | RealMLP + TabM wrappers (Codex, reviewed) | 7ff730f |
+| T012 | Experiments E0002–E0016 (depth, additivity, GLM init, te_num, CatBoost, H16) | results.csv |
+| T013 | Codex public-notebook intel audit | docs/intel/2026-12-07-codex-T013-public-notebooks.md |
+| T014 | GenTF model (Codex, reviewed, merged) | merge dd0e71d; tests 25/25 |

@@ -1,0 +1,10 @@
+id: E0020
+parent: E0014
+hypothesis: "H15: pairs screened inside each training fold (excess chi-square vs additive log-odds), cross-fit TE on 16-bin pair keys, on top of te_num, beats E0014."
+seed: 42
+model:
+  kind: xgb
+  device: gpu
+  params: {learning_rate: 0.05, max_depth: 2, min_child_weight: 5, subsample: 0.8, colsample_bytree: 0.7, reg_lambda: 1.0, n_estimators: 10000, early_stopping_rounds: 300}
+features: {steps: [te_num, te_pair_auto], original: none, params: {pair_k: 10, pair_bins: 16}}
+cv: {folds: skf_k5_s42}

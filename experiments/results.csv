@@ -20,3 +20,5 @@ B0001,2026-12-08T03:03:15Z,claude,,blend:logit,E0014+E0009+E0015+E0008+E0012+E00
 E0016,2026-12-08T03:17:38Z,claude,E0014,xgb[gpu],te_num,none,skf_k5_s42,42,0.836342,0.836348,0.000636,0.836401;0.836634;0.835403;0.837128;0.836176,,noise,"H16: fixed 2460 trees no-ES vs E0014 ES: -0.000019 p=6e-4 0/5 -> ES optimism ~2e-5, immaterial"
 E0006.f7,2026-12-08T03:24:07Z,claude,E0002,lgbm,raw,none,skf_k5_s7,42,0.836095,0.836097,0.001514,0.836590;0.833517;0.836585;0.837507;0.836284,,confirmation,skf_k5_s7 re-run of E0006
 E0009.f7,2026-12-08T03:31:17Z,claude,E0006,lgbm,te_num,none,skf_k5_s7,42,0.836350,0.836351,0.001470,0.837029;0.833853;0.837022;0.837569;0.836281,,confirmation,te_num confirmed on s7: +0.00025 p=7.8e-7 4/5 (s42: +0.00020)
+E0008.f7,2026-12-08T03:33:47Z,claude,E0002,catboost[gpu],raw,none,skf_k5_s7,42,0.836204,0.836205,0.001451,0.836420;0.833782;0.836842;0.837647;0.836336,,confirmation,skf_k5_s7 re-run of E0008
+E0015.f7,2026-12-08T03:57:32Z,claude,E0008,catboost[gpu],te_num,none,skf_k5_s7,42,0.836471,0.836474,0.001479,0.837005;0.833996;0.837251;0.837781;0.836336,,confirmation,te_num on CatBoost confirmed on s7: +0.00027 p=1.2e-7 5/5 (s42: +0.00025)

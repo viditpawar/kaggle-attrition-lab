@@ -1,0 +1,10 @@
+id: E0019
+parent: E0014
+hypothesis: "H10/T014: class-conditional causal transformer (GenTF, LLR over random field orders) adds a diverse, strong member; judged on its own CV and on blend lift over B0001."
+seed: 42
+model:
+  kind: gentf
+  device: gpu
+  params: {n_epochs: 10, n_orders: 4, d_model: 128, n_layers: 3, n_heads: 4, dropout: 0.05, lr: 0.001, batch_size: 1024, weight_decay: 0.01}
+features: {steps: [], original: none}
+cv: {folds: skf_k5_s42}
