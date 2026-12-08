@@ -139,8 +139,70 @@ def te_hier(tr, y_tr, others, ctx):
     return tr, others
 
 
+def _binned(tr: pd.DataFrame, others: list[pd.DataFrame], cols: list[str], numeric: list[str], n_bins: int):
+    """Quantile-bin numerics (edges from training rows only); categoricals keep their codes."""
+    import numpy as np
+
+    out_tr, out_o = {}, [{} for _ in others]
+    for c in cols:
+        if c in numeric and tr[c].nunique() > n_bins:
+            edges = np.unique(np.quantile(tr[c].astype("float64"), np.linspace(0, 1, n_bins + 1)[1:-1]))
+            out_tr[c] = np.searchsorted(edges, tr[c].to_numpy(dtype="float64"), side="right")
+            for i, o in enumerate(others):
+                out_o[i][c] = np.searchsorted(edges, o[c].to_numpy(dtype="float64"), side="right")
+        else:
+            out_tr[c] = tr[c].astype(str).to_numpy()
+            for i, o in enumerate(others):
+                out_o[i][c] = o[c].astype(str).to_numpy()
+    return pd.DataFrame(out_tr, index=tr.index), [pd.DataFrame(d, index=o.index) for d, o in zip(out_o, others, strict=True)]
+
+
+def screen_pairs(B: pd.DataFrame, y, k: int, min_cell: int = 50) -> list[tuple[str, str]]:
+    """Rank feature pairs by deviation of cell rates from the additive (log-odds) expectation. Training rows only."""
+    import itertools
+
+    import numpy as np
+
+    y = np.asarray(y, dtype="float64")
+    p0 = y.mean()
+    lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))  # noqa: E731
+    marg = {c: pd.Series(y).groupby(B[c].to_numpy()).mean() for c in B.columns}
+    scores = []
+    for a, b in itertools.combinations(B.columns, 2):
+        g = pd.DataFrame({"a": B[a].to_numpy(), "b": B[b].to_numpy(), "y": y}).groupby(["a", "b"])["y"].agg(["sum", "count"])
+        g = g[g["count"] >= min_cell]
+        if g.empty:
+            continue
+        ia, ib = g.index.get_level_values(0), g.index.get_level_values(1)
+        z = lg(marg[a].reindex(ia).to_numpy()) + lg(marg[b].reindex(ib).to_numpy()) - lg(p0)
+        exp = 1 / (1 + np.exp(-z))
+        obs = g["sum"].to_numpy() / g["count"].to_numpy()
+        chi = float((g["count"].to_numpy() * (obs - exp) ** 2 / (exp * (1 - exp))).sum())
+        dof = max(len(g) - 1, 1)
+        scores.append(((chi - dof) / np.sqrt(2 * dof), a, b))  # standardized excess chi-square
+    scores.sort(reverse=True)
+    return [(a, b) for _, a, b in scores[:k]]
+
+
+def te_pair_auto(tr, y_tr, others, ctx):
+    """H15: pairs screened INSIDE the training fold, then cross-fitted TE on binned pair keys."""
+    prm = ctx.get("params", {})
+    k, n_bins = int(prm.get("pair_k", 10)), int(prm.get("pair_bins", 16))
+    cols = list(ctx["features"])
+    B_tr, B_o = _binned(tr, others, cols, ctx["numeric"], n_bins)
+    pairs = screen_pairs(B_tr, y_tr, k)
+    ctx.setdefault("_screened_pairs", []).append(pairs)
+    groups = {f"{a}__{b}": [a, b] for a, b in pairs}
+    tr_enc, enc = _target_encode(B_tr, y_tr, B_o, groups, ctx, "te2_")
+    names = [f"te2_{n}" for n in groups]
+    tr = tr.assign(**{n: tr_enc[n].to_numpy() for n in names})
+    others = [o.assign(**{n: e[n].to_numpy() for n in names}) for o, e in zip(others, enc, strict=True)]
+    return tr, others
+
+
 GLOBAL_STEPS: dict[str, GlobalStep] = {"count": count_encode}
-FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair, "te_hier": te_hier}
+FOLD_STEPS: dict[str, FoldStep] = {"te_num": te_num, "te_cat": te_cat, "te_pair": te_pair, "te_hier": te_hier,
+                                 "te_pair_auto": te_pair_auto}
 
 
 def apply_global(df: pd.DataFrame, steps: list[str], ctx: dict) -> pd.DataFrame:
