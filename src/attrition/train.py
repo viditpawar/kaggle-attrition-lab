@@ -4,7 +4,8 @@
     uv run python -m attrition.train --config configs/experiments/E0001.yaml --seed 43   # run id E0001.s43
     uv run python -m attrition.train --config ... --subsample 0.2 --no-record             # quick smoke/benchmark
 
-Config keys: id, parent, hypothesis, model{kind, params, device}, features{steps, original}, cv{folds}, seed.
+Config keys: id, parent, hypothesis, model{kind, params, device}, features{steps, original}, cv{folds}, seed,
+glm{mode: none|init|feature, fit_on: train|original, C, splines, inner_k}  (H07/H08).
 """
 
 from __future__ import annotations
@@ -18,11 +19,15 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from attrition import ID, TARGET, cv, data, evaluate, features, manifest, models, paths, tracking
+from attrition import ID, TARGET, cv, data, evaluate, features, glm, manifest, models, paths, tracking
 
 
 def load_config(path: str | Path) -> dict:
-    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return load_config_dict(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
+
+def load_config_dict(cfg: dict) -> dict:
+    """Fill defaults in place (also used by tests)."""
     cfg.setdefault("parent", None)
     cfg.setdefault("seed", 42)
     cfg.setdefault("features", {})
@@ -31,19 +36,27 @@ def load_config(path: str | Path) -> dict:
     cfg.setdefault("cv", {}).setdefault("folds", "skf_k5_s42")
     cfg["model"].setdefault("params", {})
     cfg["model"].setdefault("device", "cpu")
+    g = cfg.setdefault("glm", {})
+    g.setdefault("mode", "none")
+    g.setdefault("fit_on", "train")
+    g.setdefault("C", 1.0)
+    g.setdefault("splines", 0)
+    g.setdefault("inner_k", 5)
     return cfg
 
 
 def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True, subsample: float | None = None,
         overwrite: bool = False, config_path: str = "", verify_manifest: bool = True) -> dict:
     t0 = time.time()
+    cfg = load_config_dict(cfg)
     run_id = cfg["id"] if cfg["seed"] == cfg.get("_base_seed", cfg["seed"]) else f"{cfg['id']}.s{cfg['seed']}"
     if record and tracking.run_exists(run_id) and not overwrite:
         raise FileExistsError(f"run {run_id} already recorded; bump the id (results are append-only)")
     if verify_manifest and (problems := manifest.verify()):
         raise RuntimeError("data manifest check failed: " + "; ".join(problems))
 
-    ds = data.load(with_original=cfg["features"]["original"] != "none")
+    g = cfg["glm"]
+    ds = data.load(with_original=cfg["features"]["original"] != "none" or g["fit_on"] == "original")
     features.validate_steps(cfg["features"]["steps"])
     train, test = ds.train, ds.test
     fold = cv.load_folds(cfg["cv"]["folds"], train[ID])
@@ -78,10 +91,23 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
             X_tr, y_tr = pd.concat([X_tr, X_orig], ignore_index=True), np.r_[y_tr, y_orig]
         X_tr, (X_va, X_te) = features.apply_fold(X_tr, pd.Series(y_tr), [X.loc[va], X_test],
                                                  cfg["features"]["steps"], ctx)
+        b_tr = b_va = b_te = None
+        if g["mode"] != "none":
+            if g["fit_on"] == "original":
+                o = ds.original
+                b_tr, b_va, b_te = glm.external_margins(o.drop(columns=[TARGET]), o[TARGET].to_numpy(),
+                                                        [X_tr, X_va, X_te], ds.categorical, g["C"], g["splines"])
+            else:
+                b_tr, (b_va, b_te) = glm.margins(X_tr, y_tr, [X_va, X_te], ds.categorical, g["C"], g["splines"],
+                                                 g["inner_k"], cfg["seed"] + f)
+            if g["mode"] == "feature":
+                X_tr, X_va, X_te = (d.assign(glm_margin=b.astype(np.float32))
+                                    for d, b in ((X_tr, b_tr), (X_va, b_va), (X_te, b_te)))
+                b_tr = b_va = b_te = None
         model = models.make(m_cfg["kind"], m_cfg["params"], ds.categorical, m_cfg["device"], cfg["seed"] + f)
-        info = model.fit(X_tr, y_tr, X_va, y[va])
-        oof[va] = model.predict(X_va)
-        test_pred += model.predict(X_te) / k
+        info = model.fit(X_tr, y_tr, X_va, y[va], b_tr, b_va)
+        oof[va] = model.predict(X_va, b_va)
+        test_pred += model.predict(X_te, b_te) / k
         info["auc"] = evaluate.auc(y[va], oof[va])
         infos.append(info)
         print(f"  [{run_id}] fold {f}: auc={info['auc']:.5f} {json.dumps({x: v for x, v in info.items() if x != 'auc'})}")
@@ -101,7 +127,9 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
     tracking.append_result({
         "run_id": run_id, "date_utc": tracking.now_utc(), "agent": agent, "parent": cfg["parent"] or "",
         "model": m_cfg["kind"] + (f"[{m_cfg['device']}]" if m_cfg["device"] != "cpu" else ""),
-        "features": "+".join(cfg["features"]["steps"]) or "raw", "original": cfg["features"]["original"],
+        "features": ("+".join(cfg["features"]["steps"]) or "raw")
+        + ("" if g["mode"] == "none" else f"+glm_{g['mode']}@{g['fit_on']}"),
+        "original": cfg["features"]["original"],
         "folds": cfg["cv"]["folds"], "seed": cfg["seed"], "cv_auc": f"{res['cv_auc']:.6f}",
         "fold_mean": f"{res['fold_mean']:.6f}", "fold_std": f"{res['fold_std']:.6f}",
         "fold_aucs": ";".join(f"{a:.6f}" for a in fa), "public_lb": "", "status": "new",

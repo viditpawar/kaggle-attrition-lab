@@ -92,9 +92,26 @@ def test_shuffled_target_gives_chance_auc(sandbox, monkeypatch):
         return ds
 
     monkeypatch.setattr(data, "load", shuffled)
-    for steps, orig in (([], "none"), (["count"], "none"), ([], "rows")):
-        res = train.run(cfg(f"L{len(steps)}{orig}", features={"steps": steps, "original": orig}), record=False)
-        assert abs(res["cv_auc"] - 0.5) < 0.05, (steps, orig, res["cv_auc"])
+    cases = [([], "none", None), (["count"], "none", None), ([], "rows", None),
+             ([], "none", {"mode": "init", "fit_on": "train", "inner_k": 3}),
+             ([], "none", {"mode": "feature", "fit_on": "train", "inner_k": 3}),
+             ([], "none", {"mode": "feature", "fit_on": "original"})]
+    for steps, orig, g in cases:
+        c = cfg("L", features={"steps": steps, "original": orig})
+        if g:
+            c["glm"] = g
+        res = train.run(train.load_config_dict(c), record=False)
+        assert abs(res["cv_auc"] - 0.5) < 0.05, (steps, orig, g, res["cv_auc"])
+
+
+@pytest.mark.parametrize("kind", ["lgbm", "xgb", "catboost"])
+def test_glm_init_score_runs_and_learns(sandbox, kind):
+    params = {"lgbm": LGBM_FAST, "xgb": {"n_estimators": 60, "learning_rate": 0.1, "max_depth": 2,
+              "early_stopping_rounds": 20}, "catboost": {"iterations": 60, "depth": 2, "od_wait": 20}}[kind]
+    c = cfg("G", model={"kind": kind, "params": dict(params), "device": "cpu"})
+    c["glm"] = {"mode": "init", "fit_on": "train", "inner_k": 3}
+    res = train.run(train.load_config_dict(c), record=False)
+    assert res["cv_auc"] > 0.6
 
 
 def test_original_rows_never_in_validation(sandbox):

@@ -22,15 +22,27 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H04 | Synthetic-generator artifacts (values off the original grid, rounding, out-of-range) carry signal | EDA, then feature step | med |
 | H05 | Treating numerics as categoricals (high-cardinality TE) helps GBDTs | Fold step `te_numcat` | med |
 | H06 | Count/frequency encodings help | `features.steps: [count]` | low-med |
+| H07 | LR fitted on the original, applied to competition rows, works as a prior-score feature | fold-safe feature step | med |
+| H08 | **GLM init score + shallow GBDT** (boost from a logistic-regression margin; low depth) beats deep GBDT, since the signal is additive | LR OOF margin as `init_score`/base_margin inside folds; depth sweep 1–4 | **high** |
+| H09 | "Staircase" artifacts at integer boundaries of score features (e.g. engagement, burnout) carry signal: frac part, is-integer, distance to integer | EDA, then label-free global step | high |
+| H10 | Class-conditional generative likelihood-ratio features (per-class density models of x, "model the generator") | per-class NB/KDE/GMM LLR fitted in-fold → feature | med-high |
+| H11 | Per-value and pairwise target encoding (cross-fit) | fold step `te_value`, `te_pair` | med |
+| H12 | Tabular foundation models (TabPFN/TabICL) add ensemble diversity; more context rows help | Kaggle GPU or subsampled contexts; OOF into blend | med (compute-bound on 4 GB GPU) |
+| H13 | Ridge/LogReg stacking over many diverse OOFs beats hill climbing for private-LB stability | Phase 6 nested-CV blend comparison | high (phase 6) |
 
 ## Outcomes (append one line per tested idea)
 | Date | Run(s) | Idea | Result | Verdict |
 |---|---|---|---|---|
+| 2026-12-07 | probe (scratch, not a tracked run) | H01: original label rule. 5k rows, pos rate 0.179, 7 categoricals, 20 numerics. RepeatedSKF 5×3 AUC: LR linear 0.7721±0.020, LR splines 0.7680±0.021, LGBM shallow 0.7697±0.020, LGBM depth-1 (additive) 0.7739±0.022 | No measurable gain from nonlinearity or interactions → original label ≈ additive, roughly linear-logistic + Bernoulli noise (Bayes AUC on original ≈0.77–0.78). Competition LB ≈0.839 ≫ 0.77, so the competition generator has **stronger/different** structure than the original. | H01 partially confirmed (form ≈ linear-logistic). Implication: deprioritize H02 (original rows); test an "original-fitted LR score" feature (H07) |
+
+New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources
 | Source | License | Provenance | Relevance | Measured ΔCV | Status |
 |---|---|---|---|---|---|
 | kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026 | CC0-1.0 | NumPy-synthetic; generator of the competition data's distribution | direct (same schema) | — | downloaded, untested |
+| S6E12 public discussions (titles via `kaggle competitions topics list`, 2026-12-07): "signal is additive, shallow trees win (CV ~0.835)"; "dropping tree depth + GLM init score +0.00111 LB"; "GLMBoost + RealMLP CV 0.83705/LB 0.83849"; "staircase at integer boundaries of scores"; "per-value + pair TE CV 0.8363"; "Pure-Bayes GenTF + CatBoost 0.83867 LB"; "TabPFN-4: more rows > FE"; "20/80 split simulated on OOF"; stacking pitfalls (nested 10-in-5 folds, rank-scaled test files) | public forum (rules allow public sharing) | community claims, **unverified** | → H08–H12 | — | ideas only; never import their OOFs/folds |
+| Past PS winners: S6E2 1st (diversity, Optuna OOF selection, **Ridge** blender > hill climbing; "signals from the original"), S5E12 1st (hill climbing + ridge), S6E3 1st (4-level stack; KNN, DAE, PCA, TE features; "synthetic generation process as signal"), S6E10 1st (tabular foundation models + tabular LLMs; secondary claim of generative-LLR winners) | Kaggle writeups (JS-rendered; read via search snippets only) | public | → H10, H12, H13 | — | ideas only |
 
 ## Lessons
 - (none yet)
