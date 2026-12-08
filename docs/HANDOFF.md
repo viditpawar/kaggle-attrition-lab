@@ -12,7 +12,7 @@ need an elevated takeown (user has the command).
 - Rejected this session: te_hier (inconclusive), pair TE (E0020), original-data features (E0021). Stackers: all fitted ones within 1e-5.
 
 ## In flight
-- Nested check of B0001 on outer fold 0 (`python -m attrition.nested`; log `artifacts/logs/nested_B0001.log`, buffered).
+- Nested check B0001 fold 0 DONE: nested 0.8369496 vs standard 0.8369494 (no measurable meta-leak).
 - E0022 (XGB d2 te_num max_bin 4096) starts automatically when `artifacts/nested/B0001_outer0.json` appears.
 
 ## Next actions (differentiation, by expected add-one value)

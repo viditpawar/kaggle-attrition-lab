@@ -27,3 +27,5 @@ Scope: B0002 milestone (CV 0.837451, public 0.83870). Relayed by the user.
 | 8 | Pending user OK | Kaggle notebooks run on the user's account quota: asked; not started |
 | 9 | Adopted | H19 closed (E0021) |
 | 10 | Adopted | This batch |
+
+**Update:** nested check B0001 outer fold 0 → nested 0.8369496 vs standard 0.8369494 (Δ +2e-7): indirect leakage not measurable at this scale.
