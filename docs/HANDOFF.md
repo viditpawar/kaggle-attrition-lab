@@ -13,12 +13,12 @@ need an elevated takeown (user has the command).
 
 ## In flight
 - Nested check B0001 fold 0 DONE: nested 0.8369496 vs standard 0.8369494 (no measurable meta-leak).
-- E0022 (XGB d2 te_num max_bin 4096) starts automatically when `artifacts/nested/B0001_outer0.json` appears.
+- Nothing running. E0022 rejected (max_bin 4096: −0.00006, 0/5; add-one ≈0).
 
 ## Next actions (differentiation, by expected add-one value)
 1. Reproduce the strongest bank family ourselves (zebra k8/k9: hierarchical EB staircase per-value TE + exact pair tokens + 3-way residual
    TE, LightGBM extra-trees d5 → 0.83705) and check add-one to B0003; variants with a different inductive bias add more than copies.
-2. E0022 verdict (single-model D006 + add-one).
+2. (done) E0022 rejected.
 3. Error analysis on B0003 OOF (experiment-analyst): where do all members fail together? Target those slices.
 4. Pin sha256 for qiuqiuh/zebra in `BANKS` (hashes are in `artifacts/banks/*.json`).
 5. Kaggle GPU (bigger NNs/TFMs) only if the user approves.
