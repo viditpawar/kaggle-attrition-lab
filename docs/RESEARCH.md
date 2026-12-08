@@ -30,7 +30,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H12 | Tabular foundation models (TabPFN/TabICL) add ensemble diversity; more context rows help | Kaggle GPU or subsampled contexts; OOF into blend | med (compute-bound on 4 GB GPU) |
 | H13 | Ridge/LogReg stacking over many diverse OOFs beats hill climbing for private-LB stability | Phase 6 nested-CV blend comparison | high (phase 6) |
 | H14 | Ridge LR on one-hot exact numeric values (per-value additive GLM) is a strong, diverse blend member (Codex T009b) | model kind logreg on numerics-as-categoricals | med |
-| H17 | Hierarchical per-value TE (exact value shrunk toward integer-part rate) + digit TE beats flat te_num | `te_hier` fold step | **high** |
+| H17 | Hierarchical per-value TE (exact value shrunk toward integer-part rate) + digit TE beats flat te_num | `te_hier` fold step | tested E0017/E0018: inconclusive (+0.00005–7); keep as optional blend member |
 | H18 | GenTF class-conditional generative transformer LLR adds diversity | Codex T014 implementation, then GPU runs | high (cost: hours) |
 | H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | med |
 | H16 | Early-stopping optimism ≥1e-4 (Codex T009b) | fixed-iteration refit vs ES | med (affects final models) |
@@ -63,6 +63,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0016 vs E0014 | H16 early-stopping optimism: fixed 2460 trees, no ES | 0.836342 vs 0.836362, Δ−0.000019, p=6e-4, 0/5 → ES optimism ≈2e-5 | H16 resolved: immaterial at our 1e-4 decision scale |
 | 2026-12-07 | E0006.f7 vs E0009.f7 | Re-confirm te_num on 2nd fold scheme skf_k5_s7 | 0.83609→0.83635, Δ+0.00025, p=7.8e-7, 4/5 (s42 Δ was +0.00020) | **confirmed** |
 | 2026-12-08 | E0008.f7 vs E0015.f7 | Re-confirm te_num on CatBoost d4 GPU, skf_k5_s7 | 0.83620→0.83647, Δ+0.00027, p=1.2e-7, 5/5 (s42 Δ was +0.00025) | **confirmed** |
+| 2026-12-08 | E0014 vs E0017 / E0018 | H17 hierarchical per-value TE + decimal-digit TE (te_hier), alone / added to te_num, XGB-GPU d2 | 0.83636→0.83643 (Δ+0.00007, p=0.066, 3/5) / 0.83641 (Δ+0.00005, p=0.14, 4/5) | inconclusive: hierarchy adds little beyond flat per-value TE at 700k rows (cells are already large) |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources
