@@ -35,6 +35,8 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | H15 | A small prespecified set of strongly shrunk pairwise TEs helps depth-2 trees (Codex T009b) | `te_pair` with top pairs from E0006 split gains | tested E0020 (screened, 16 bins): rejected −0.00012 for GBDT; pairs may still serve a GA2M-style LR |
 | H16 | Early-stopping optimism ≥1e-4 (Codex T009b) | fixed-iteration refit vs ES | med (affects final models) |
 
+**Hypothesis status (2026-12-08; supersedes the priority column above):** H01 done (LR 0.7721 on original) · H02 rejected (E0003/E0007 rows) · H03/H07 rejected (E0021 orig_te; glm fit_on original) · H04/H09 no OOF-surviving signal (B0003 error analysis, T022) · H05/H11 accepted as te_num (+0.0002, s7-confirmed); te_cat rejected · H06 not adopted · H08 inconclusive/rejected (E0004, E0013) · H10/H18 GenTF rejected as member (E0019) · H12 TabICL stopped (T025); TabPFN pending (T030) · H13 fitted stackers within 1e-5; rankavg −0.0005 · H14 accepted as diversity member (E0012) · H15 rejected (E0020) · H16 resolved (≈2e-5) · H17 inconclusive (E0017/E0018) · H19 rejected (E0021) · H20 rejected (E0022).
+
 ## Outcomes (append one line per tested idea)
 | Date | Run(s) | Idea | Result | Verdict |
 |---|---|---|---|---|
@@ -87,7 +89,7 @@ New hypothesis from this probe: **H07** — an LR fitted on the original and app
 ## External sources
 | Source | License | Provenance | Relevance | Measured ΔCV | Status |
 |---|---|---|---|---|---|
-| kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026 | CC0-1.0 | NumPy-synthetic; generator of the competition data's distribution | direct (same schema) | — | downloaded, untested |
+| kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026 (status 2026-12-08: all original-data uses tested, none helps) | CC0-1.0 | NumPy-synthetic; generator of the competition data's distribution | direct (same schema) | — | downloaded, untested |
 | S6E12 public discussions (titles via `kaggle competitions topics list`, 2026-12-07): "signal is additive, shallow trees win (CV ~0.835)"; "dropping tree depth + GLM init score +0.00111 LB"; "GLMBoost + RealMLP CV 0.83705/LB 0.83849"; "staircase at integer boundaries of scores"; "per-value + pair TE CV 0.8363"; "Pure-Bayes GenTF + CatBoost 0.83867 LB"; "TabPFN-4: more rows > FE"; "20/80 split simulated on OOF"; stacking pitfalls (nested 10-in-5 folds, rank-scaled test files) | public forum (rules allow public sharing) | community claims, **unverified** | → H08–H12 | — | ideas only; never import their OOFs/folds |
 | Past PS winners: S6E2 1st (diversity, Optuna OOF selection, **Ridge** blender > hill climbing; "signals from the original"), S5E12 1st (hill climbing + ridge), S6E3 1st (4-level stack; KNN, DAE, PCA, TE features; "synthetic generation process as signal"), S6E10 1st (tabular foundation models + tabular LLMs; secondary claim of generative-LLR winners) | Kaggle writeups (JS-rendered; read via search snippets only) | public | → H10, H12, H13 | — | ideas only |
 
@@ -109,7 +111,7 @@ Findings (Codex T013, read-only; numbers are author claims, unverified):
 - The 0.83897 cluster is largely variants of one shared prediction file (Areeb V47), often with LB-tuned rank corrections → **public-LB overfit risk** for those teams. Honest stack CVs ≈ 0.8377–0.8379 (vs our 0.83680).
 - Best own-model notebooks: Megayak own stack CV 0.83716; Seam Own-6 0.837383. Ideas: **hierarchical per-value TE**, **screened pair TE (+0.00050 from 10 pairs on an additive model)**, digit TE, GLM-margin trees, GenTF/GenAR.
 - **GenTF**: class-prefixed causal transformer over field tokens (one-decimal fields → integer + digit tokens; income → leading-3-digits + tail), random field orders in training; score = Σ log p(x|y=1) − Σ log p(x|y=0) averaged over K orders + log prior odds. 192–256 wide, 4–6 layers, 20–30 epochs OneCycle; 2.4–4.4 h/seed. Ensemble lift reported +0.00006 to +0.00011 (Good · Part 4).
-- **Shared-fold stacking leak measured publicly: +0.000155 apparent lift** (Davut). Our 6-member bound was ≤4e-5, but large banks need outer-contained refits.
+- **Shared-fold stacking leak measured publicly: +0.000155 apparent lift** (Davut). (Superseded 2026-12-08: our earlier "≤4e-5 bound" was the rankavg↔logit gap, which does not bound leakage — see PROJECT_STATE.) but large banks need outer-contained refits.
 
 ## Lessons
 - (none yet)

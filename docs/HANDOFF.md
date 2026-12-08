@@ -20,10 +20,9 @@ need an elevated takeown (user has the command).
 - dimitrios v2 pinned + imported (tag dm2); B0005 = B0003 + 3 members: +0.0000097, p=0.30 → inconclusive.
 - Pilot scripts: scripts/pilots/ (fold0_addone, tabicl_pilot, t026_*, copula_oof, scout_banks, knn_residual).
 
-## Next actions
-1. (done) FieldTF E0031/E0032: standalone 0.8357, add-one ≈0 → rejected. Last differentiation lead closed.
-2. P(top-3) simulation for final-pick strategy (OOF resampling of public/private split); picks not before Dec 28.
-3. Re-sweep banks (scripts/pilots/scout_banks.py) around Dec 11.
+## Next actions (review #8; Kaggle free GPU quota authorized by the user)
+1. T028 lbsim + T029 Codex audit. 2. T030 TabPFN feasibility/pilot. 3. T031 Codex method review. 4. T032 bank sweep ≈ Dec 11.
+5. Final picks Dec 28–30 (candidates B0003, B0004, B0005, nnlogit B0003).
 
 ## Open issues
-- `--subsample` is a FRACTION. Sandbox-owned leftovers in ../kaggle-attrition-lab-{codex,gentf,nested,t021,t026} need elevated takeown (user).
+- `--subsample` is a FRACTION. Sandbox-owned leftovers in ../kaggle-attrition-lab-{codex,gentf,nested,t021,t026,t027} need elevated takeown (user).

@@ -47,7 +47,6 @@ Runs recorded: 40 (accepted=12, baseline=1, confirmation=4, inconclusive=6, nois
 - dimitrios v2 m028 (+0.000016) did not replicate with our own better field-order transformers (E0031/E0032, add-one ≈0).
 
 ## Priorities (next 3)
-1. Open: no surviving differentiation lead. Candidates need a new information source, not a new model class.
-2. Final-pick strategy under LB noise (53 teams tied at 0.83897): quantify, with OOF resampling, P(top-3) for B0003-like vs
-   higher-variance candidates; decide picks late (not before Dec 28).
+1. No surviving differentiation lead; remain open to fundamentally different estimators (review #8-3), screened by add-one.
+2. T028 private-LB simulation + final-pick framework (Codex audit T029); picks Dec 28–30. 3. TabPFN pilot (T030).
 3. Re-sweep public banks every ~3 days; import only members with add-one > +2e-5.

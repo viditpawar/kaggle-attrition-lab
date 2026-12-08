@@ -18,17 +18,20 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Active
 | ID | Task | Owner | Files |
 |---|---|---|---|
-| T015 | GenTF CV run (E0019) on GPU + blend contribution | claude | configs/experiments/E0019.yaml |
-| T016 | Feature experiments: te_hier (E0017/E0018), screened pair TE (E0020); second-fold confirmations | claude | configs/experiments, src/attrition/features.py |
+| T028 | Private-LB simulation + final-pick framework | claude | src/attrition/lbsim.py, tests/test_lbsim.py |
+| T029 | Statistical audit of T028 (read-only) | codex | docs/reviews/ |
+| T030 | TabPFN feasibility + one controlled pilot (Kaggle GPU authorized) | claude | scripts/pilots/ |
 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T017 | Public OOF-bank audit (license, provenance, fold scheme; outer-contained refits) before any stacking | claude/codex |
-| T018 | TabM GPU run; GA2M-like regularized pairwise LR | claude |
-| T019 | Final members: lower LR + seed bags; nested blend; pick A (best CV) / B (robust hedge) | claude |
+| T031 | One targeted literature/method review with falsifiable, stop-conditioned proposals (accept a null) | codex |
+| T032 | Bank delta sweep ≈ Dec 11 / Dec 14 / … (scout_banks.py; add-one > +2e-5 screen, then DeLong) | claude |
+| T033 | Final picks Dec 28–30 from the T028 framework | claude |
 
 ## Done
+| T015–T017 | GenTF E0019 (rejected), feature experiments E0017–E0022, bank audit → banks.py + B0002–B0005 | RESEARCH 2026-12-07/08 |
+| T018–T019 | Superseded: TabM/RealMLP/seed bags covered by bank members + seed-bag test (no ensemble value) | RESEARCH 2026-12-08 |
 | ID | Task | Evidence |
 |---|---|---|
 | T001 | MVP workspace | commits 9ba4de1, 3539a9b |
