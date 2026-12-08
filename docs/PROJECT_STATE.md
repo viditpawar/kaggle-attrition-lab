@@ -25,12 +25,13 @@ Runs recorded: 18 (accepted=9, baseline=1, inconclusive=3, noise=2, rejected=3).
 ## Key numbers
 | Quantity | Value | Source |
 |---|---|---|
-| Best single-model CV | 0.83636 (E0014 XGB-GPU d2+te_num) ≈ E0009 LGBM 0.83635 | results block |
-| Best ensemble CV (nested, not yet recorded) | 0.83678 logit blend E0013+E0009+E0008+E0012 | `attrition.ensemble --no-record`, 2026-12-07 |
+| Best single model / best blend | see the auto-generated Results block above (never restated here) | results.csv |
 | Seed noise σ_seed (CV AUC) | 4.2e-6 | E0001 ×3 seeds |
 | Paired DeLong SE (full OOF) | ≈5.4e-5 | E0001 vs E0001.s43 |
 | LB noise sd (absolute AUC) | public 0.00191 · private 0.00083 | 200 OOF resamples (D006) |
 | Public-LB paired diff sd (near-identical models) | 0.00016 | same |
+| Early-stopping optimism (H16) | ≈2e-5 AUC (immaterial) | E0016 vs E0014 |
+| Blend weight-fitting contribution (meta-leak bound) | ≤4e-5 (rankavg 0.83676 vs logit 0.83680) | B0001 members |
 | CV ↔ public LB agreement | E0005: CV 0.836224 → 0.83783 (+0.00161); B0001: CV 0.83680 → 0.83824 (+0.00144). ΔCV +0.00058 vs ΔLB +0.00041 (consistent within paired LB noise) | user submissions 2026-12-07 |
 | Public LB reference (Dec 7) | #1 0.83945, #20 0.83897 | `kaggle competitions leaderboard`, 2026-12-07 |
 
@@ -43,6 +44,6 @@ Runs recorded: 18 (accepted=9, baseline=1, inconclusive=3, noise=2, rejected=3).
 - Blending diverse families pays (+0.0004 over best single); CatBoost and per-value ridge LR add the most diversity. RealMLP (20 epochs) adds nothing yet.
 
 ## Priorities (next 3)
-1. Record a blend run (B0001) from the best members → candidate for submission #2 (user submits manually).
-2. More diverse strong members: CatBoost + te_num (E0015 running), XGB/LGBM variants with different feature views, TabM.
-3. H16 early-stopping optimism check; then lower LR + seed bagging for final members.
+1. GenTF / class-conditional generative models (the public top cluster's key ingredient). Codex T013 is extracting details from the top notebooks.
+2. Public OOF banks: license + fold-compatibility audit, then stack under our CV (policy in docs/reviews/2026-12-07-chatgpt-checkpoint3.md #8).
+3. Re-confirm te_num gains on skf_k5_s7 (running); TabM; regularized pairwise terms (GA2M-like).

@@ -52,7 +52,8 @@ class XGB(Model):
         self.model = xgb.XGBClassifier(random_state=self.seed, device="cuda" if self.device == "gpu" else "cpu", **p)
         extra = {} if base_tr is None else {"base_margin": base_tr, "base_margin_eval_set": [base_va]}
         self.model.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False, **extra)
-        return {"best_iteration": int(self.model.best_iteration)}
+        bi = getattr(self.model, "best_iteration", None) if p.get("early_stopping_rounds") else None
+        return {"best_iteration": int(bi) if bi is not None else int(p["n_estimators"])}
 
     def predict(self, X, base=None):
         return self.model.predict_proba(X, base_margin=base)[:, 1]

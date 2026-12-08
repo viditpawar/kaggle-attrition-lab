@@ -58,6 +58,7 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0014 vs E0009 | XGB-GPU depth 2 + te_num | 0.83636, Δ+0.00001, p=0.79 (same as LGBM, 167 s on GPU) | accepted as blend member |
 | 2026-12-07 | E0015 vs E0008 | CatBoost-GPU depth 4 + te_num | 0.83643, Δ+0.00025, p=7.5e-7, 5/5 | **accepted** (best single) |
 | 2026-12-07 | B0001 | Logit blend of E0014, E0009, E0015, E0008, E0012, E0013 (nested CV) | 0.83680 (9-member variant 0.83681, no gain). Estimated public LB ≈0.8384 using the +0.0016 offset | submission candidate #2 |
+| 2026-12-07 | E0016 vs E0014 | H16 early-stopping optimism: fixed 2460 trees, no ES | 0.836342 vs 0.836362, Δ−0.000019, p=6e-4, 0/5 → ES optimism ≈2e-5 | H16 resolved: immaterial at our 1e-4 decision scale |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources
@@ -66,6 +67,20 @@ New hypothesis from this probe: **H07** — an LR fitted on the original and app
 | kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026 | CC0-1.0 | NumPy-synthetic; generator of the competition data's distribution | direct (same schema) | — | downloaded, untested |
 | S6E12 public discussions (titles via `kaggle competitions topics list`, 2026-12-07): "signal is additive, shallow trees win (CV ~0.835)"; "dropping tree depth + GLM init score +0.00111 LB"; "GLMBoost + RealMLP CV 0.83705/LB 0.83849"; "staircase at integer boundaries of scores"; "per-value + pair TE CV 0.8363"; "Pure-Bayes GenTF + CatBoost 0.83867 LB"; "TabPFN-4: more rows > FE"; "20/80 split simulated on OOF"; stacking pitfalls (nested 10-in-5 folds, rank-scaled test files) | public forum (rules allow public sharing) | community claims, **unverified** | → H08–H12 | — | ideas only; never import their OOFs/folds |
 | Past PS winners: S6E2 1st (diversity, Optuna OOF selection, **Ridge** blender > hill climbing; "signals from the original"), S5E12 1st (hill climbing + ridge), S6E3 1st (4-level stack; KNN, DAE, PCA, TE features; "synthetic generation process as signal"), S6E10 1st (tabular foundation models + tabular LLMs; secondary claim of generative-LLR winners) | Kaggle writeups (JS-rendered; read via search snippets only) | public | → H10, H12, H13 | — | ideas only |
+
+## Competitive intelligence register
+Public S6E12 notebooks (pulled 2026-12-07 via `kaggle kernels list --competition playground-series-s6e12 --sort-by scoreDescending`). Code is public; reproduce ideas in our own CV.
+| Source | Method (summary) | Inputs | Reported | Reproducibility | Our measured Δ |
+|---|---|---|---|---|---|
+| goodpjw2008/s6e12-part-4-265-oof-gentf-bag-lb-0-83897 | 265-OOF public bank + GenTF bag stack | public OOF datasets | LB 0.83897 | T013 pending | — |
+| jinusun/s6e12-generative-tf-265-bank-lb-0-83891 | Generative transformer + 265 bank | public OOF datasets | LB 0.83891 | T013 pending | — |
+| megayak/s6e12-per-value-te-glm-boosted-shallow-trees | per-value TE + GLM-boosted shallow trees | competition data | — | reproduced in spirit (E0009, E0013) | te_num +0.0002; GLMBoost −0.0003 single |
+| lucifer19/s6e12-the-generator-sharpened-every-driver | generator analysis | competition + original | — | T013 pending | — |
+| shahriarahmedseam/s6e12-genar-hier-pvte-242-stack-0-83887 | GenAR + hierarchical per-value TE + 242 stack | public OOFs | LB 0.83887 | T013 pending | — |
+| asteriospanoras/s6e12-eda-oof-bank-best-public-score-explained | OOF bank explained | public OOFs | — | T013 pending | — |
+| davutkursun/s6e12-nested-stack-of-public-oofs-cv-0-8377 | nested stack of public OOFs | public OOFs | CV 0.8377 | T013 pending | — |
+| zhurunda/s6e12-non-tree-diversity-oof-bank-0-83897 | non-tree diversity + OOF bank | public OOFs | LB 0.83897 | T013 pending | — |
+Observation: every public 0.83897 notebook stacks a large public OOF bank (+ GenTF). Own-model-only notebooks cluster lower (e.g. GLMBoost+RealMLP LB 0.83849).
 
 ## Lessons
 - (none yet)

@@ -1,0 +1,10 @@
+id: E0016
+parent: E0014
+hypothesis: "H16: early stopping on the scored fold inflates CV. Fixed 2460 trees (E0014 mean best_iteration), no ES; a drop >= 1e-4 means ES optimism is material."
+seed: 42
+model:
+  kind: xgb
+  device: gpu
+  params: {learning_rate: 0.05, max_depth: 2, min_child_weight: 5, subsample: 0.8, colsample_bytree: 0.7, reg_lambda: 1.0, n_estimators: 2460, early_stopping_rounds: null}
+features: {steps: [te_num], original: none}
+cv: {folds: skf_k5_s42}

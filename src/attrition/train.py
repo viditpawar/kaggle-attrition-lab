@@ -50,6 +50,8 @@ def run(cfg: dict, *, agent: str = "claude", note: str = "", record: bool = True
     t0 = time.time()
     cfg = load_config_dict(cfg)
     run_id = cfg["id"] if cfg["seed"] == cfg.get("_base_seed", cfg["seed"]) else f"{cfg['id']}.s{cfg['seed']}"
+    if cfg.get("_folds_override"):  # re-confirmation on another locked scheme, e.g. E0009.f7
+        run_id += "." + cfg["cv"]["folds"].replace("skf_k5_s", "f")
     if record and tracking.run_exists(run_id) and not overwrite:
         raise FileExistsError(f"run {run_id} already recorded; bump the id (results are append-only)")
     if verify_manifest and (problems := manifest.verify()):
@@ -155,6 +157,7 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--device", choices=["cpu", "gpu"])
+    ap.add_argument("--folds", help="override fold scheme (re-confirmation), e.g. skf_k5_s7")
     ap.add_argument("--agent", default="claude")
     ap.add_argument("--note", default="")
     ap.add_argument("--subsample", type=float)
@@ -167,6 +170,8 @@ def main() -> None:
         cfg["seed"] = a.seed
     if a.device:
         cfg["model"]["device"] = a.device
+    if a.folds:
+        cfg["cv"]["folds"], cfg["_folds_override"] = a.folds, True
     if a.subsample and not a.no_record:
         ap.error("--subsample runs are not comparable; use --no-record")
     run(cfg, agent=a.agent, note=a.note, record=not a.no_record, subsample=a.subsample,
