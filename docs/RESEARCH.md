@@ -53,6 +53,8 @@ Grep here before researching or re-running an idea. One line per outcome; link r
 | 2026-12-07 | E0010 vs E0009 | + te_cat (TE of categoricals) | 0.83630, Δ−0.00006, p=0.04, 0/5 | rejected |
 | 2026-12-07 | E0012 | H14 per-value ridge LR (one-hot every exact value, C=0.05) | 0.83504 alone (additive-only ceiling ≈0.835 → interactions worth ≈0.0013); OOF ρ 0.989–0.991 vs GBDTs; logit blend E0009+E0008 0.83661 → +E0012 0.83671 | **accepted** (blend member) |
 
+| 2026-12-07 | E0011 | RealMLP (pytabkit, GPU, 20 epochs, batch 1024) | 0.83296; ρ 0.977–0.989; logit-blend weight −0.05, no gain; 949 s | inconclusive (likely undertrained; revisit on Kaggle GPU) |
+| 2026-12-07 | E0013 vs E0009 | GLMBoost: depth-2 + te_num boosted from cross-fitted per-value ridge-LR margin | 0.83603, Δ−0.00033, p=5e-6, 0/5; blend +0.00007 (0.83671→0.83678). Suspect: training-row margins (inner 3-fold, 2/3 data) are noisier than val/test margins (full fold) → train/serve mismatch | rejected (single); test "margin as feature" or full-fit margins later |
 New hypothesis from this probe: **H07** — an LR fitted on the original and applied to competition rows (prior score feature) helps GBDTs. Test after E0001.
 
 ## External sources

@@ -1,28 +1,20 @@
-# Handoff — 2026-12-07 (session 1)
+# Handoff — 2026-12-07 (session 1, evening)
 
-**Lead:** claude · **Main worktree:** clean except this handoff · **Codex worktree:** none · **Unpushed commits:** 9ba4de1, 3539a9b (+ this)
+**Lead:** claude · **Main worktree:** clean after this commit · **Codex worktree:** none (a stray folder `../kaggle-attrition-lab-codex` holds only an empty .venv; delete with user OK)
 
-## Done this session
-- MVP workspace: `src/attrition` (data+manifest, immutable folds, features, LGBM/XGB/CatBoost/LogReg, GLM margins as
-  init score/feature, train CLI → results.csv/registry.jsonl, DeLong compare, report, submission validator). 17 tests green.
-- Claude config (`.claude/`: settings, SessionStart hook, 5 skills, 2 subagents), AGENTS.md/CLAUDE.md, memory docs, hygiene pre-commit hook.
-- uv 0.13.13 + Python 3.12.14. Original dataset in `data/external/original/` (CC0, NumPy-synthetic, 5,000 rows).
-- H01 probe: original label ≈ additive linear-logistic (LR 0.7721 ≈ additive GBDT 0.7739, 5×3 CV). Public-forum sweep → H07–H13 (RESEARCH.md).
+## State
+- Best single: E0014 XGB-GPU depth2+te_num **0.83636** ≈ E0009 LGBM 0.83635. Best blend (nested CV, unrecorded): 0.83678.
+- Public LB: one submission, E0005 → **0.83783** (CV 0.836224, offset +0.00161). Rank ≈ mid-table; top cluster 0.83897 (likely a shared public blend).
+- The user submits manually on the website; Claude prepares and validates the file and estimates the score (memory + submission-prep skill).
 
 ## In flight
-- Codex T009 read-only review of CV/leakage design → `docs/reviews/2026-12-07-codex-cv-leakage-design.md` (triage pending).
+- E0015 CatBoost GPU d4 + te_num (background; records itself on completion).
 
-## Blockers (user)
-1. Accept competition rules: https://www.kaggle.com/competitions/playground-series-s6e12/rules ("You don't have access" until then).
-2. `git push` is refused by Claude Code's auto-mode safety classifier despite user authorization. Commits are local only.
-
-## Next actions (in order)
-1. Triage the Codex review (review-triage skill).
-2. After rules are accepted: `kaggle competitions download -c playground-series-s6e12 -p data/raw` → unzip → `uv run python -m attrition.manifest build`.
-3. T004: adversarial validation train↔test and original↔synthetic, duplicates, ID↔target/feature patterns, integer "staircase" (H09). Then
-   `uv run python -m attrition.cv create --k 5 --seed 42` and `--seed 7`.
-4. E0001 LGBM baseline + seeds 43/44 (σ_seed); E0002 shallow LGBM + GLM init (H08). Hardware benchmark (T007).
+## Next actions
+1. `uv run python -m attrition.evaluate compare E0009 E0014` and `... E0008 E0015` → verdicts via `report --set`.
+2. Record blend: `uv run python -m attrition.ensemble --id B0001 --method logit --runs <best set>`; build the submission (`attrition.submission build B0001`), estimate LB = CV + 0.0016, hand it to the user.
+3. H16 early-stopping check (fixed iterations); H15 shrunk pair TE on depth 2; TabM on GPU; LR 0.02 + seed bags for final members.
 
 ## Open issues
-- Public/private split not confirmed by the host (a forum post simulates 20/80).
-- LogReg model wrapper has no imputer (fine for raw features; counts on original rows would be NaN).
+- GLM-init boosting underperforms (E0004 inconclusive, E0013 rejected): suspect train/serve margin mismatch.
+- RealMLP undertrained at 20 epochs (E0011); longer runs need Kaggle GPU or a smaller model.

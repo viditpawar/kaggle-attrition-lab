@@ -1,0 +1,10 @@
+id: E0015
+parent: E0008
+hypothesis: "CatBoost GPU depth 4 + te_num improves CatBoost (E0008) and stays diverse."
+seed: 42
+model:
+  kind: catboost
+  device: gpu
+  params: {learning_rate: 0.06, depth: 4, l2_leaf_reg: 3, iterations: 10000, od_wait: 300, border_count: 254}
+features: {steps: [te_num], original: none}
+cv: {folds: skf_k5_s42}
