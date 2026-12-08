@@ -53,6 +53,26 @@ class Blender:
         elif self.method == "logit":
             self.lr = LogisticRegression(C=self.C, max_iter=2000).fit(_logit(X), y)
             self.w = self.lr.coef_[0]
+        elif self.method == "nnlogit":  # logistic stack with non-negative member weights (L2 = 1/C)
+            from scipy.optimize import minimize
+
+            Z = _logit(X)
+            Zc = Z - Z.mean(axis=0)
+            lam = 1.0 / (self.C * len(y))
+
+            def f(theta):
+                w, b = theta[:-1], theta[-1]
+                m = Zc @ w + b
+                p = 1 / (1 + np.exp(-m))
+                loss = np.mean(np.logaddexp(0, m) - y * m) + 0.5 * lam * w @ w
+                g = Zc.T @ (p - y) / len(y) + lam * w
+                return loss, np.r_[g, np.mean(p - y)]
+
+            x0 = np.r_[np.ones(k) / k, 0.0]
+            r = minimize(f, x0, jac=True, method="L-BFGS-B", bounds=[(0, None)] * k + [(None, None)])
+            self.w, self._b, self._mu = r.x[:-1], r.x[-1], Z.mean(axis=0)
+        elif self.method == "logitavg":  # parameter-free: mean of member logits
+            self.w = np.ones(k) / k
         elif self.method == "hill":
             R = np.column_stack([_rank01(X[:, j]) for j in range(k)])
             counts = np.zeros(k)
@@ -77,6 +97,10 @@ class Blender:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.method == "logit":
             return self.lr.predict_proba(_logit(X))[:, 1]
+        if self.method == "nnlogit":
+            return 1 / (1 + np.exp(-((_logit(X) - self._mu) @ self.w + self._b)))
+        if self.method == "logitavg":
+            return 1 / (1 + np.exp(-(_logit(X) @ self.w)))
         R = np.column_stack([_rank01(X[:, j]) for j in range(X.shape[1])])
         return R @ self.w
 
@@ -86,7 +110,7 @@ def _nested_cv(X: np.ndarray, y: np.ndarray, folds: np.ndarray, method: str, C: 
     for f in np.unique(folds):  # weights never see the fold they are scored on
         b = Blender(method, C).fit(X[folds != f], y[folds != f])
         nested[folds == f] = b.predict(X[folds == f])
-    if method != "logit":  # rank blends: put each fold on a common [0,1] rank scale before pooling
+    if method not in ("logit", "nnlogit", "logitavg"):  # rank blends: common [0,1] scale per fold
         for f in np.unique(folds):
             nested[folds == f] = _rank01(nested[folds == f])
     fa = [evaluate.auc(y[folds == f], nested[folds == f]) for f in np.unique(folds)]
@@ -115,7 +139,7 @@ def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str =
     nested, fa, pooled = _nested_cv(X, y, folds, method, C)
     final = Blender(method, C).fit(X, y)
     test_pred = final.predict(test[runs].to_numpy())
-    if method != "logit":
+    if method not in ("logit", "nnlogit", "logitavg"):
         test_pred = _rank01(test_pred)
     res = {"run_id": blend_id, "cv_auc": pooled, "fold_mean": float(np.mean(fa)), "fold_std": float(np.std(fa, ddof=1)),
            "fold_aucs": fa, "weights": dict(zip(runs, np.round(final.w, 4).tolist(), strict=True)),
@@ -143,7 +167,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", help="blend run id (required unless --ablate)")
     ap.add_argument("--runs", nargs="+", required=True)
-    ap.add_argument("--method", choices=["rankavg", "logit", "hill"], default="logit")
+    ap.add_argument("--method", choices=["rankavg", "logitavg", "logit", "nnlogit", "hill"], default="logit")
     ap.add_argument("--C", type=float, default=1.0)
     ap.add_argument("--note", default="")
     ap.add_argument("--no-record", action="store_true")
