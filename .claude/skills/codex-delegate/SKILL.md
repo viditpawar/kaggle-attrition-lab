@@ -14,13 +14,15 @@ open risks, proposed doc text (if any). Disagree with the plan when you have a t
 ```
 
 **Review / challenge (read-only):**
-`codex exec -s read-only --ephemeral -C "$PWD" -o docs/reviews/$(date +%F)-codex-<topic>.md "<brief>"`
+`codex exec -s read-only --ephemeral -C "$PWD" -o docs/reviews/$(date +%F)-codex-<topic>.md "<brief>" < /dev/null`
+
+**Always close stdin (`< /dev/null`)** when running in the background: otherwise `codex exec` waits forever on "Reading additional input from stdin" (T031 hung 3 h, 2026-12-08).
 
 **Diff review:** `codex exec review` from the branch's worktree.
 
 **Implementation (isolated):**
 1. Add a ROADMAP Active row (owner codex, claimed files). `git worktree add ../kaggle-attrition-lab-codex -b codex/T###-<slug>`
-2. `ATTRITION_DATA_ROOT="$PWD/data" ATTRITION_ARTIFACTS_ROOT="$PWD/artifacts/codex" codex exec -s workspace-write --ephemeral -C ../kaggle-attrition-lab-codex -o artifacts/logs/codex-T###.md "<brief>"`
+2. `ATTRITION_DATA_ROOT="$PWD/data" ATTRITION_ARTIFACTS_ROOT="$PWD/artifacts/codex" codex exec -s workspace-write --ephemeral -C ../kaggle-attrition-lab-codex -o artifacts/logs/codex-T###.md "<brief>" < /dev/null`
    (run in background; keep working on unclaimed files).
 3. Validate: read the diff yourself; run `uv run pytest` + `ruff` in the worktree; use the `leakage-auditor` subagent for feature/CV code.
    Re-run any metric Codex reports on the main worktree before recording it.

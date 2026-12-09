@@ -38,3 +38,32 @@ def test_ranks_and_best_of_two():
     assert r[:, 0].max() <= 2
     out = lbsim.summarize(r, ["a", "b"])
     assert out["pairs"]["a+b"]["p_top3"] == out["single"]["a"]["p_top3"]
+
+
+def test_fast_auc_ties_midrank():
+    y, s = np.array([0, 1]), np.array([0.5, 0.5])
+    assert lbsim.fast_auc(y, s) == 0.5 and lbsim.fast_auc(y[::-1], s) == 0.5
+    rng = np.random.default_rng(2)
+    y = rng.integers(0, 2, 3000)
+    s = np.round(rng.normal(size=3000) + y, 1)  # heavy ties
+    assert abs(lbsim.fast_auc(y, s) - roc_auc_score(y, s)) < 1e-12
+
+
+def test_iid_sampling_wider_than_finite(monkeypatch):
+    monkeypatch.setattr(lbsim, "N_TEST", 4000)
+    rng = np.random.default_rng(3)
+    y = rng.integers(0, 2, 5000)
+    p = rng.random(5000) + 0.3 * y
+    _, f = lbsim.paired_draws(y, p[:, None], 200, 0.2, sampling="finite")
+    _, i = lbsim.paired_draws(y, p[:, None], 200, 0.2, sampling="iid")
+    assert i[:, 0].std() > f[:, 0].std()
+
+
+def test_competitors_exact_own_row(tmp_path):
+    f = tmp_path / "lb.csv"
+    f.write_text("Score\n0.8390\n0.83889\n0.83888\n0.83888\n0.83887\n")
+    gaps, cluster, mode = lbsim.competitors(str(f), 0.83888)
+    assert len(gaps) == 4 and np.isclose(sorted(gaps)[0], -1e-5)  # only ONE 0.83888 row dropped, neighbours kept
+    import pytest
+    with pytest.raises(ValueError):
+        lbsim.competitors(str(f), 0.83886)

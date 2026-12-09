@@ -27,7 +27,7 @@ Relayed by the user. Summary of the 14 sections:
 | 5 | Adopted (T028) | `attrition.lbsim` + Codex read-only audit (T029). Kaggle scoring of two picks: rules text only says "select up to two Final Submissions"; the Kaggle docs page is JS-rendered (not quotable). Platform convention = the better private score of the selected submissions counts — modeled as an assumption and the simulation also reports the single-pick case. Public share not stated on fetchable pages: scenarios 20% (Playground convention, D006) and 30% |
 | 6 | Adopted | B0003, B0004, B0005 + nnlogit variant of B0003 enter the simulation; picks not before Dec 28 |
 | 8 | Adopted (T030) | License + gating check via public HF metadata; local pilot at the TabICL-comparable context; Kaggle GPU only if it beats TabICL's curve |
-| 9 | Adopted (one call, merged with T029 to save a Codex call? no — kept separate, T031, read-only, after T029) | |
-| 10 | Adopted | |
+| 9 | Adopted (T031) | One read-only Codex method review, run separately after the T029 audit; output under docs/reviews/ |
+| 10 | Adopted | +2e-5 add-one is described as a screen (not significance) in RESEARCH; different families are judged by add-one, never standalone CV alone |
 | 11 | Done in this commit | ROADMAP, RESEARCH (leak line, hypothesis status table), HANDOFF |
-| 12 | Adopted | |
+| 12 | Adopted | Session concluded with handoff once justified work was done |

@@ -33,3 +33,11 @@ Why: rules §6a allow External Data that is "publicly available and equally acce
 (`configs/bank_pins.json`, enforced on import), id/target/finite/range checks, fold provenance kept separate (verified / declared / mismatched),
 reported AUCs reproduced within 1e-6. Stacks containing bank members are ordinary OOF stacking, never described as nested (reviews #5-5, #6-8).
 Status: adopted. Hedge: B0004 = B0003 without the fold-mismatched 10-fold bank.
+
+**D008 · 2026-12-08 · TabPFN (T030): eligible in principle, blocked on a user-account licence step; not run.**
+Evidence: Prior-Labs weights on Hugging Face are ungated (public HF metadata); the TabPFN-3.5 licence lists "Data Science Competitions" on
+established platforms as a Non-Commercial Purpose; rules §6 allow free external models. `tabpfn` 10.3.0 is in the optional `tfm` extra.
+Its first `fit` starts a Prior Labs **browser login + licence-acceptance** flow (`tabpfn/browser_auth.py`; JWT cached in `~/.cache/tabpfn`).
+That is a personal-account licence acceptance, so the lead does not complete or work around it (review #8-8: no gate bypass).
+Status: deferred. Run the pilot (`scripts/pilots/tabpfn_pilot.py`, fold 0, 10k context, `fold0_addone.py` probe, +2e-5 screen) only if
+the user accepts the licence themselves. Prior: low. TabICL, the closest analogue, gave −8e-5 add-one (RESEARCH).

@@ -22,6 +22,7 @@ dependencies = [
 nn = ["torch>=2.5", "pytabkit>=1.5"]
 tfm = [
     "tabicl>=2.2.1",
+    "tabpfn>=10.3.0",
 ]
 
 [dependency-groups]
