@@ -21,12 +21,12 @@ open risks, proposed doc text (if any). Disagree with the plan when you have a t
 **Diff review:** `codex exec review` from the branch's worktree.
 
 **Implementation (isolated):**
-1. Add a ROADMAP Active row (owner codex, claimed files). `git worktree add ../kaggle-attrition-lab-codex -b codex/T###-<slug>`
-2. `ATTRITION_DATA_ROOT="$PWD/data" ATTRITION_ARTIFACTS_ROOT="$PWD/artifacts/codex" codex exec -s workspace-write --ephemeral -C ../kaggle-attrition-lab-codex -o artifacts/logs/codex-T###.md "<brief>" < /dev/null`
+1. Add a ROADMAP Active row (owner codex, claimed files). `git worktree add ../kaggle-attrition-lab-codex/wt -b codex/T###-<slug>`
+2. `ATTRITION_DATA_ROOT="$PWD/data" ATTRITION_ARTIFACTS_ROOT="$PWD/artifacts/codex" codex exec -s workspace-write --ephemeral -C ../kaggle-attrition-lab-codex/wt -o artifacts/logs/codex-T###.md "<brief>" < /dev/null`
    (run in background; keep working on unclaimed files).
 3. Validate: read the diff yourself; run `uv run pytest` + `ruff` in the worktree; use the `leakage-auditor` subagent for feature/CV code.
    Re-run any metric Codex reports on the main worktree before recording it.
-4. Merge with `git merge --no-ff codex/T###-<slug>`, then `git worktree remove ../kaggle-attrition-lab-codex` and `git branch -d codex/T###-<slug>`.
+4. Merge with `git merge --no-ff codex/T###-<slug>`, then `git worktree remove ../kaggle-attrition-lab-codex/wt` and `git branch -d codex/T###-<slug>`.
 5. Triage the recommendations in `docs/reviews/` (review-triage skill). Never use `--dangerously-bypass-approvals-and-sandbox`.
 
 **Known constraints (learned T011, 2026-12-07):** in `workspace-write` on Windows, Codex cannot commit in a linked worktree
@@ -39,3 +39,7 @@ the pipe hides the failure exit code.
 rights. Briefs must tell Codex to run pytest with `-p no:cacheprovider --basetemp .tmp-pytest` (inside its worktree) and to run only
 targeted tests; the lead runs the full suite after merge. Leftover sandbox-owned folders need, in an elevated shell (user action):
 `takeown /f <dir> /r /d y` then `icacls <dir> /grant %USERNAME%:F /t`, then delete.
+
+**Learned 2026-12-14:** always use the ONE permanent folder `../kaggle-attrition-lab-codex/wt` for Codex worktrees (never a new
+sibling folder per task): sandbox-owned leftovers then stay inside one folder, and the user sees only two folders. Never ask the user to
+delete a worktree folder while a Codex task runs in it (T034's first run was lost that way).

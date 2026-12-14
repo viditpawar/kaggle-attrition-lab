@@ -19,7 +19,7 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 | ID | Task | Owner | Files |
 |---|---|---|---|
 | T032 | Bank sweep 2026-12-14 (9 eligible banks incl. 339-model super-bank) | claude | scripts/pilots/scout_banks.py, configs/bank_pins.json, src/attrition/banks.py |
-| T034 | lbsim v2 (review #9-4: selection-aware competitors, joint errors, transfer shifts, ties, split) | codex (worktree ../kaggle-attrition-lab-t034) | src/attrition/lbsim.py, tests/test_lbsim.py |
+| T034 | lbsim v2 (review #9-4: selection-aware competitors, joint errors, transfer shifts, ties, split) | codex (worktree ../kaggle-attrition-lab-codex/wt) | src/attrition/lbsim.py, tests/test_lbsim.py |
 
 ## Next
 | ID | Task | Owner |

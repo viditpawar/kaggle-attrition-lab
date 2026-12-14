@@ -1,4 +1,4 @@
-# Handoff — 2026-12-08 (session 1, end)
+# Handoff — 2026-12-14 (stopped by user to save tokens)
 
 **Lead:** claude · **Codex worktrees:** none. Leftover sandbox-owned `.pytest_cache` folders in
 `../kaggle-attrition-lab-{codex,gentf,nested,t021,t026,t027}` need an elevated takeown (user has the command).
@@ -18,8 +18,12 @@
 - codex-delegate skill: always `< /dev/null` (a background `codex exec` hung 3 h on stdin).
 - `tabpfn` added to the optional `tfm` extra (pyproject/uv.lock).
 
-## In flight
-- Nothing running.
+## In flight (all STOPPED 2026-12-14 ~12:45 by the user; restart when resuming)
+- T032 bank sweep: 9 eligible banks downloaded to data/external/banks/sweep1214/ (dariushafshar super-bank: 339 members, folds identical
+  to ours, per-member licences in members.csv). Screen not finished; restart with `$(cat artifacts/logs/scout1214.cmd)` (~25–40 min).
+- T034 lbsim v2 (Codex): stopped mid-run; worktree ../kaggle-attrition-lab-codex/wt (branch codex/T034-lbsim-v2) holds partial,
+  unvalidated edits. Rerun the brief artifacts/logs/brief-T034.txt (< /dev/null) or finish by hand.
+- TabPFN: dropped by the user (D008 update). Review #9 saved + triaged.
 
 ## Next actions
 1. ≈ Dec 11, T032 bank sweep: `kaggle datasets list` for new/updated S6E12 OOF banks (dimitrios first) → pin in configs/bank_pins.json →
