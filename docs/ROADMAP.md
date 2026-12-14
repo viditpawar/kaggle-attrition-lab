@@ -18,19 +18,20 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Active
 | ID | Task | Owner | Files |
 |---|---|---|---|
-| — | none (next work starts ≈ Dec 11) | | |
+| T032 | Bank sweep 2026-12-14 (9 eligible banks incl. 339-model super-bank) | claude | scripts/pilots/scout_banks.py, configs/bank_pins.json, src/attrition/banks.py |
+| T034 | lbsim v2 (review #9-4: selection-aware competitors, joint errors, transfer shifts, ties, split) | codex (worktree ../kaggle-attrition-lab-t034) | src/attrition/lbsim.py, tests/test_lbsim.py |
 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T032 | Bank delta sweep ≈ Dec 11 / Dec 14 / … (scout_banks.py; add-one > +2e-5 screen, then DeLong) | claude |
 | T033 | Final picks Dec 28–30 from the T028 framework (first: audit #2/#3 competitor-model limits) | claude |
-| T030 | TabPFN pilot — **blocked on user** accepting the Prior Labs licence (D008); script ready: scripts/pilots/tabpfn_pilot.py | claude |
+
 
 ## Done
 | ID | Task | Evidence |
 |---|---|---|
 | T028–T029 | lbsim private-LB simulation + Codex audit; audit fixes (iid sampling, midrank AUC, exact own-row match, MC SE/ties) | docs/reviews/2026-12-08-codex-T029-lbsim-audit.md; RESEARCH T028 row |
+| T030 | TabPFN: dropped by the user (no licence registration) | D008 update 2026-12-14 |
 | T031 | Codex method review (no credible lead); its pilot rejected on 5 folds | docs/reviews/2026-12-08-codex-T031-method-review.md; RESEARCH |
 | T015–T017 | GenTF E0019 (rejected), feature experiments E0017–E0022, bank audit → banks.py + B0002–B0005 | RESEARCH 2026-12-07/08 |
 | T018–T019 | Superseded: TabM/RealMLP/seed bags covered by bank members + seed-bag test (no ensemble value) | RESEARCH 2026-12-08 |

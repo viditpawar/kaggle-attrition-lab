@@ -41,3 +41,5 @@ Its first `fit` starts a Prior Labs **browser login + licence-acceptance** flow 
 That is a personal-account licence acceptance, so the lead does not complete or work around it (review #8-8: no gate bypass).
 Status: deferred. Run the pilot (`scripts/pilots/tabpfn_pilot.py`, fold 0, 10k context, `fold0_addone.py` probe, +2e-5 screen) only if
 the user accepts the licence themselves. Prior: low. TabICL, the closest analogue, gave −8e-5 add-one (RESEARCH).
+Update 2026-12-14: **closed — the user chose not to register/accept the Prior Labs licence; T030 dropped.** TabPFN is not pursued further
+(prior already low: TabICL −8e-5 add-one). `scripts/pilots/tabpfn_pilot.py` stays as a record; no Kaggle GPU run.

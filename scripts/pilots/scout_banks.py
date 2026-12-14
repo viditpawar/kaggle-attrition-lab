@@ -36,6 +36,12 @@ def members(d: Path):
             a = np.load(f, allow_pickle=False)
             if a.ndim == 1 and len(a) == len(ids):
                 out[f.stem[:-4]] = (as_prob(a), as_prob(np.load(d / (f.stem[:-4] + "_test.npy"), allow_pickle=False)))
+    if (d / "oof").is_dir() and (d / "test").is_dir():  # super-bank layout: oof/<m>.npy + test/<m>.npy (logits)
+        for f in sorted((d / "oof").glob("*.npy")):
+            t = d / "test" / f.name
+            a = np.load(f, allow_pickle=False)
+            if t.exists() and a.ndim == 1 and len(a) == len(ids):
+                out[f.stem] = (as_prob(a), as_prob(np.load(t, allow_pickle=False)))
     for f in sorted(list(d.glob("*.parquet")) + list(d.glob("*.csv"))):
         if "oof" not in f.name.lower():
             continue
@@ -53,8 +59,9 @@ def members(d: Path):
     return out
 
 
+OUT = sys.argv[1] if sys.argv[1].startswith("_") else ""
 rows = []
-for d in map(Path, sys.argv[1:]):
+for d in map(Path, [x for x in sys.argv[1:] if not x.startswith("_")]):
     for name, (p, t) in members(d).items():
         if not np.isfinite(p).all():
             continue
@@ -70,6 +77,6 @@ for d in map(Path, sys.argv[1:]):
         rows.append({"bank": d.name, "member": name, "auc": evaluate.auc(y, p), "max_corr": float(corr.max()),
                      "closest": kept[int(corr.argmax())], "add2": evaluate.auc(y, s) - base_auc, "has_test": t is not None})
 out = pd.DataFrame(rows).sort_values("add2", ascending=False)
-out.to_csv("artifacts/logs/scout.csv", index=False)
+out.to_csv(f"artifacts/logs/scout{OUT}.csv", index=False)
 print(out.head(25).to_string(index=False, float_format=lambda v: f"{v:.6f}"))
 print(json.dumps({"screened": len(out), "base_auc": base_auc}))
