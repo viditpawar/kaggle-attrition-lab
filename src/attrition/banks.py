@@ -51,6 +51,13 @@ BANKS = {
         "members": "manifest.csv", "member_cols": ["member", "oof_auc"], "tag": "zb", "scale": "logit",
         "folds_declared": "StratifiedKFold(5, shuffle=True, random_state=42)",
     },
+    "superbank": {  # aggregated public OOFs on the shared 5-fold split, stored as logits; per-member licence/provenance in
+        # members.csv (only open licences included by its author); we import only the T032-screened subset
+        "ref": "dariushafshar/s6e12-oof-super-bank", "license": "CC-BY-4.0",
+        "dir": "external/banks/sweep1214/dariushafshar", "format": "npy", "layout": "dirs",
+        "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
+        "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank.txt",
+    },
     "zebra10": {  # 10-fold members (StratifiedKFold(10, 42) declared): each OOF value is still out-of-fold for its
         # own row, but folds differ from ours -> flagged class, reported with and without (review #5-2)
         "ref": "superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof", "license": "CC0-1.0",
@@ -135,14 +142,22 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
         man = pd.read_csv(src(spec["members"]))
         for k, v in spec.get("manifest_filter", {}).items():
             man = man[man[k] == v]
+        if spec.get("select"):  # explicit member subset (screened); every name must exist in the manifest
+            sel = (paths.ROOT / spec["select"]).read_text(encoding="utf-8").split()
+            if missing := sorted(set(sel) - set(man[mcol])):
+                raise ValueError(f"{name}: selected members not in manifest: {missing}")
+            man = man[man[mcol].isin(sel)]
+        npy = (lambda m, part: f"{part}/{m}.npy") if spec.get("layout") == "dirs" else (lambda m, part: f"{m}_{part}.npy")
         oof = pd.DataFrame({ID: ds.train[ID].to_numpy()})
         test = pd.DataFrame({ID: ds.test[ID].to_numpy()})
         for mem in man[mcol]:
-            a, b = (np.load(src(f"{mem}_{part}.npy"), allow_pickle=False).astype(np.float64).ravel()
+            a, b = (np.load(src(npy(mem, part)), allow_pickle=False).astype(np.float64).ravel()
                     for part in ("oof", "test"))
             if len(a) != len(oof) or len(b) != len(test):
                 raise ValueError(f"{name}: {mem} has {len(a)}/{len(b)} rows, expected {len(oof)}/{len(test)}")
             oof[mem], test[mem] = a, b
+        if spec.get("fold_file"):  # shipped fold assignment in competition row order -> verified bijectively below
+            oof["fold"] = np.load(src(spec["fold_file"]), allow_pickle=False).astype(int).ravel()
     else:
         oof = pd.read_parquet(src(spec["oof"]))
         test = pd.read_parquet(src(spec["test"]))
