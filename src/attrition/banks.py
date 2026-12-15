@@ -58,6 +58,13 @@ BANKS = {
         "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
         "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank.txt",
     },
+    "superbank_big": {  # same pinned source as superbank; T035 selection = every fold-'exact', non-duplicate in-stack member
+        # (+ B0007's 21); stacked with strong L2 (C=0.01)
+        "ref": "dariushafshar/s6e12-oof-super-bank", "license": "CC-BY-4.0",
+        "dir": "external/banks/sweep1214/dariushafshar", "format": "npy", "layout": "dirs",
+        "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
+        "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank_big.txt",
+    },
     "zebra10": {  # 10-fold members (StratifiedKFold(10, 42) declared): each OOF value is still out-of-fold for its
         # own row, but folds differ from ours -> flagged class, reported with and without (review #5-2)
         "ref": "superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof", "license": "CC0-1.0",
