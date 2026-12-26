@@ -34,4 +34,4 @@ at 08:00 local. Don't touch it while it runs. The permanent Codex worktree for b
 ## Open issues
 - The lbsim competitor model is obsolete (probing); only `lbsim.paired_draws` is used.
 - Our own families add ≈ 0. Remaining upside is mainly new public banks with verified s42-aligned folds.
-- Cron job 77ad98a3 (overnight check-ins) is session-only; delete it once the morning report is done.
+- Codex supervisor worker was retrying (exit 1, likely usage limit) from ~03:20; read its final progress.md after 08:00 before relying on it.
