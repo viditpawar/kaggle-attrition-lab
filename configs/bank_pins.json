@@ -689,5 +689,25 @@
    "oof/amanatar_glm_v5.npy": "9bbb09c70fc7615049e8dadf6162cc855e394c243bd656a44f34239bff60528d",
    "test/amanatar_glm_v5.npy": "aaa809ae2dc476c69cfd206c12042a948c3b1b3340bafe708a0c75eeffb1f405"
   }
+ },
+ "amanatar1226": {
+  "license": "Apache-2.0",
+  "fold_provenance": "folds_5f_seed42.npy verified bijective on import; meta_stack family excluded",
+  "files": {
+   "members.csv": "7b9d6fd49935b7aac10d2e7d63bb7e4bd1b0bb02df163a1a1f8f27ecda2e8772",
+   "folds_5f_seed42.npy": "3d5bf2b84f4b394b0682dfcbff30221a25cf6757a620e84e1587f8b39620990b",
+   "oof_sota_cat4.npy": "15ae1a2e88fdb7a85b3020043ca144ab9c729bba8ea687ce5d63a14af623170f",
+   "test_sota_cat4.npy": "bd1f476862f717dd53bdf512748fc79cc92eeffa75659f47e4e4bbfe15e64fa8",
+   "oof_solo17_cat.npy": "63a393e7999e33daba9a197a527ae58d2f8668dcb3f8b975bb1d08ee5c6ae144",
+   "test_solo17_cat.npy": "7c2549310ebac3ed7193f0b7d31b89f4f56f14ea5c18adc16fc7240f0dfd18f0",
+   "oof_sota_lgb3.npy": "06ab79c520bb11481d8106a21f8b4bb835074a29ee127f9f2e8bc8152e6eca37",
+   "test_sota_lgb3.npy": "d6eff149c0f73f7b2c17073878bc15cfbeeb7f116a5a24b6fb0c9f0e703cdf6a",
+   "oof_solo_parzen_glm.npy": "0272e965ace931bdb5d2a0b7480d978b718fb5ad31f9fe178d29623bfd037298",
+   "test_solo_parzen_glm.npy": "07c5c9cce3fc087142c5a6ef6240421c005746c1ead395440ef157e70f5a294b",
+   "oof_gpu_plr_pairauc.npy": "21c8ddad40db26f588fd06104c20fd320acd80d1edc36f8b4025985924e65c4d",
+   "test_gpu_plr_pairauc.npy": "b55fe3f152e145ef0d2f68303d6b001ea4df8350908ea15a08c9ea6e31fcd8b1",
+   "oof_tok_xgb3.npy": "48946edc88676d4f4f39e47ef97113c2f356ec43a76d2e3f6a442ce8828d3e66",
+   "test_tok_xgb3.npy": "cb0e65ce37743e16e4f9b742db8f45a8fcf14a6f00cd80109f63e87c011e28ca"
+  }
  }
 }

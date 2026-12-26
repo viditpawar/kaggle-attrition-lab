@@ -15,7 +15,8 @@ or command output from this session (logs in `artifacts/logs/`).
 ## 2. Candidates (nested CV AUC, skf_k5_s42)
 | Run | What | CV | Status |
 |---|---|---|---|
-| **B0017** | B0015 + 26 super-bank members with verified fold files (25 amanatar base models + 1 dimitrios), C=0.003 | **0.837968** | accepted vs B0015 (+7.37e-5, p=7.8e-9, 5/5); no per-member selection |
+| **B0018** | B0017 + 6 remaining amanatar base models (all non-meta_stack after dedup), C=0.003 | **0.838015** | accepted vs B0017 (+4.70e-5, p=5.3e-6, 5/5); no per-member selection |
+| B0017 | B0015 + 26 super-bank members with verified fold files (25 amanatar base models + 1 dimitrios), C=0.003 | 0.837968 | accepted vs B0015 (+7.37e-5, p=7.8e-9, 5/5); no per-member selection |
 | B0015 | B0013's 267 members, stronger L2 (C=0.003) | 0.837895 | accepted vs B0013 (+3.06e-5, p=0.013, 4/5); selection-aware C choice +1.6e-5 |
 | B0013 | B0012 + GPT-2 fixed-order (vedant26s), C=0.01 | 0.837864 | accepted vs B0012 (+2.96e-5, p=0.013, 5/5) |
 | B0014 | B0013 − 16 split-mismatched members | 0.837846 | inconclusive vs B0013 (−1.9e-5, p=0.11); clean twin |
@@ -67,14 +68,14 @@ Computed against B0013 before B0015 existed. B0015 and B0013 have test rank corr
 ## 5. Recommendation (provisional; revisit if a Dec 28 sweep finds more)
 Kaggle scores the **better of the two picks** on private. So Pick 2 should be the file most likely to win in the scenarios where
 Pick 1 fails, not simply the second-best CV.
-- **Pick 1: B0017**, the best honest CV (0.837968), with every step passing D006. File: `submissions/B0017.csv`. Under row noise
-  alone it beats every other candidate in 400/400 paired draws (B0015 −7.4e-5, B0003 −2.6e-4).
-- **Pick 2: B0015** (`submissions/B0015.csv`) — recommended. B0017's new gain comes from one publisher (amanatar, 25 models,
+- **Pick 1: B0018**, the best honest CV (0.838015), with every step passing D006. File: `submissions/B0018.csv`. Its predecessor
+  B0017 beat every other candidate in 400/400 paired row-noise draws (B0015 −7.4e-5, B0003 −2.6e-4); B0018 adds +4.7e-5 more.
+- **Pick 2: B0015** (`submissions/B0015.csv`) — recommended. B0017/B0018's new gain comes from one publisher (amanatar, 31 models,
   Apache-2.0) who ships verified fold files but no training code. If those models carry hidden leakage, B0015 is the same stack
   without them. Alternative Pick 2: **B0003** (`submissions/B0003.csv`) hedges the broader risk that public banks in general
   look better on OOF than on test. It is −2.6e-4 behind under row noise, but it is the most structurally different
-  (test rank corr with B0017 0.99949) and has an honest public score of 0.83888.
-- Optional sanity check: submit B0017 once. An honest file should land near public ≈ 0.8390–0.8392 (OOF + 0.0011 ± 0.0002). A much
+  (test rank corr with B0018 0.99944) and has an honest public score of 0.83888.
+- Optional sanity check: submit B0018 once. An honest file should land near public ≈ 0.8391–0.8393 (OOF + 0.0011 ± 0.0002). A much
   lower score means a broken file. A higher score means nothing.
 - Expected private rank: not forecastable. Competitors' honest scores are hidden behind the public-probing scores. If most
   top-public teams select probed files, honest stacks at OOF ≈ 0.8380 should rank well on private. Top 3 needs the best honest
@@ -95,3 +96,11 @@ Pick 1 fails, not simply the second-best CV.
   OOF vs test; residual sd ratio) is indistinguishable from trusted members (median gap 0.0017 vs 0.0014). No training code is
   published, so their training cannot be audited further.
 - Formal import `superbank1226x` (pinned; AUCs reproduce) → **B0017 0.837968, +7.37e-5 vs B0015, p=7.8e-9, 5/5.**
+- Then all 6 remaining amanatar base members (direct from its bank, `amanatar1226`, folds verified): **B0018 0.838015, +4.70e-5
+  vs B0017, p=5.3e-6, 5/5.**
+- Extra leakage checks on the amanatar exposure (+1.2e-4 in total from one publisher):
+  - Stack-delta ratio sd(Δ_oof)/sd(Δ_test) (`delta_ratio.py`): B0017−B0015 1.32, B0018−B0017 1.40, vs 1.11–1.49 for earlier honest
+    additions.
+  - amanatar's 40 base models stacked **alone** under our stacker reach 0.83705: normal bank strength, far below B0015. So the
+    gain is diversity, not extraordinary collective power. Their own reported meta-stack, 0.83812, is not reproducible from their
+    base models with our stacker, which is one more reason the meta_stack family stays excluded.

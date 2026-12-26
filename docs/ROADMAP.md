@@ -23,13 +23,13 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T039 | Dec 28 bank re-sweep (scout_banks.py with BASE=B0017, SB_ONLY for new super-bank members); import only joint gain > +2e-5 on ≥4/5 folds, then D006 vs B0017 | claude |
-| T033 | Final picks Dec 28–30: memo docs/analysis/2026-12-26-final-picks.md (Pick 1 B0017, Pick 2 B0015 or B0003; public LB unusable, see memo §1) | user decides; claude prepares |
+| T039 | Dec 28 bank re-sweep (scout_banks.py with BASE=B0018, SB_ONLY for new super-bank members); import only joint gain > +2e-5 on ≥4/5 folds, then D006 vs B0018 | claude |
+| T033 | Final picks Dec 28–30: memo docs/analysis/2026-12-26-final-picks.md (Pick 1 B0018, Pick 2 B0015 or B0003; public LB unusable, see memo §1) | user decides; claude prepares |
 
 ## Done
 | ID | Task | Evidence |
 |---|---|---|
-| T037–T038 | Fold-mismatch inflation + lineage detector (zebra10 nested, no inflation); Dec-26 sweep → B0011–B0013; L2 strength → B0015 (CV 0.837895); inflation bound B0014; T040 kitchen-sink → B0017 (CV 0.837968) | RESEARCH 2026-12-26 rows; docs/analysis/2026-12-26-final-picks.md |
+| T037–T038 | Fold-mismatch inflation + lineage detector (zebra10 nested, no inflation); Dec-26 sweep → B0011–B0013; L2 strength → B0015 (CV 0.837895); inflation bound B0014; T040 kitchen-sink → B0017 (CV 0.837968) → B0018 (0.838015) | RESEARCH 2026-12-26 rows; docs/analysis/2026-12-26-final-picks.md |
 | T032, T034, T035 | Dec-14 sweep (B0007, B0008); lbsim v2 merged; big-stack C=0.01 | RESEARCH 2026-12-14 rows |
 | T028–T029 | lbsim private-LB simulation + Codex audit; audit fixes (iid sampling, midrank AUC, exact own-row match, MC SE/ties) | docs/reviews/2026-12-08-codex-T029-lbsim-audit.md; RESEARCH T028 row |
 | T030 | TabPFN: dropped by the user (no licence registration) | D008 update 2026-12-14 |

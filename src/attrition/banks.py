@@ -78,6 +78,13 @@ BANKS = {
         "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
         "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank1226x.txt",
     },
+    "amanatar1226": {  # amanatar 5-fold canonical bank (Apache-2.0): base members not reachable via the super-bank, all
+        # remaining non-meta_stack members after |r|<0.9995 dedup (T040, no per-member selection); all logit-scale
+        "ref": "amanatar/s6e12-5fold-canonical-oof-bank", "license": "Apache-2.0",
+        "dir": "external/banks/sweep1226/amanatar", "format": "npy", "layout": "prefix",
+        "members": "members.csv", "member_cols": ["model", "oof_auc"], "tag": "am", "scale": "logit",
+        "fold_file": "folds_5f_seed42.npy", "select": "configs/bank_select/amanatar1226.txt",
+    },
     "giraffe1226": {  # superduperspacezebra GIRAFFE bank (CC0): k-series members not in its manifest -> selection list only;
         # folds: shipped id_fold_map.csv fold5 verified bijective with skf_k5_s42 (fold10 = nested skf_k10_s42, T037/T038)
         "ref": "superduperspacezebra/s6e12-giraffe-pure-oof-bank", "license": "CC0-1.0",
@@ -181,7 +188,8 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
             if missing := sorted(set(sel) - set(man[mcol])):
                 raise ValueError(f"{name}: selected members not in manifest: {missing}")
             man = man[man[mcol].isin(sel)]
-        npy = (lambda m, part: f"{part}/{m}.npy") if spec.get("layout") == "dirs" else (lambda m, part: f"{m}_{part}.npy")
+        npy = {"dirs": lambda m, part: f"{part}/{m}.npy", "prefix": lambda m, part: f"{part}_{m}.npy"}.get(
+            spec.get("layout"), lambda m, part: f"{m}_{part}.npy")
         oof = pd.DataFrame({ID: ds.train[ID].to_numpy()})
         test = pd.DataFrame({ID: ds.test[ID].to_numpy()})
         for mem in man[mcol]:
