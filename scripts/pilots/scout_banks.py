@@ -26,7 +26,7 @@ SKIP = ("stack", "blend", "meta", "submission", "ensemble")  # fitted combinatio
 mem, _ = ensemble.load(kept)
 R = np.column_stack([mem[k].rank().to_numpy() for k in kept]).astype(np.float32)
 R = (R - R.mean(0)) / R.std(0)
-base_auc = evaluate.auc(y, base["B0003"].to_numpy())
+base_auc = evaluate.auc(y, base[BASE].to_numpy())
 
 
 def as_prob(v):
@@ -78,24 +78,29 @@ def members(d: Path):
     return out
 
 
-OUT = sys.argv[1] if sys.argv[1].startswith("_") else ""
-rows = []
-for d in map(Path, [x for x in sys.argv[1:] if not x.startswith("_")]):
-    for name, (p, t) in members(d).items():
-        if any(k in name.lower() for k in SKIP) or not np.isfinite(p).all():
-            continue
-        r = pd.Series(p).rank().to_numpy(np.float32)
-        r = (r - r.mean()) / r.std()
-        corr = (R.T @ r) / len(r)
-        zc = ensemble._logit(np.clip(p, 1e-7, 1 - 1e-7))
-        s = np.zeros(len(y))
-        for k in range(5):
-            tr = folds != k
-            lr = LogisticRegression(C=1.0).fit(np.c_[zb[tr], zc[tr]], y[tr])
-            s[~tr] = lr.decision_function(np.c_[zb[~tr], zc[~tr]])
-        rows.append({"bank": d.name, "member": name, "auc": evaluate.auc(y, p), "max_corr": float(corr.max()),
-                     "closest": kept[int(corr.argmax())], "add2": evaluate.auc(y, s) - base_auc, "has_test": t is not None})
-out = pd.DataFrame(rows).sort_values("add2", ascending=False)
-out.to_csv(f"artifacts/logs/scout{OUT}.csv", index=False)
-print(out.head(25).to_string(index=False, float_format=lambda v: f"{v:.6f}"))
-print(json.dumps({"screened": len(out), "base_auc": base_auc}))
+def main():
+    OUT = sys.argv[1] if sys.argv[1].startswith("_") else ""
+    rows = []
+    for d in map(Path, [x for x in sys.argv[1:] if not x.startswith("_")]):
+        for name, (p, t) in members(d).items():
+            if any(k in name.lower() for k in SKIP) or not np.isfinite(p).all():
+                continue
+            r = pd.Series(p).rank().to_numpy(np.float32)
+            r = (r - r.mean()) / r.std()
+            corr = (R.T @ r) / len(r)
+            zc = ensemble._logit(np.clip(p, 1e-7, 1 - 1e-7))
+            s = np.zeros(len(y))
+            for k in range(5):
+                tr = folds != k
+                lr = LogisticRegression(C=1.0).fit(np.c_[zb[tr], zc[tr]], y[tr])
+                s[~tr] = lr.decision_function(np.c_[zb[~tr], zc[~tr]])
+            rows.append({"bank": d.name, "member": name, "auc": evaluate.auc(y, p), "max_corr": float(corr.max()),
+                         "closest": kept[int(corr.argmax())], "add2": evaluate.auc(y, s) - base_auc, "has_test": t is not None})
+    out = pd.DataFrame(rows).sort_values("add2", ascending=False)
+    out.to_csv(f"artifacts/logs/scout{OUT}.csv", index=False)
+    print(out.head(25).to_string(index=False, float_format=lambda v: f"{v:.6f}"))
+    print(json.dumps({"screened": len(out), "base_auc": base_auc}))
+
+
+if __name__ == "__main__":
+    main()

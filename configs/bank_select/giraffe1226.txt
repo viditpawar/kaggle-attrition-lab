@@ -1,0 +1,7 @@
+giraffe_k34_lgb_hpvte_nll
+giraffe_k34_xgb_hpvte_nll
+giraffe_k52_lgb_parzen_knn
+giraffe_k52_xgb_parzen_knn
+giraffe_k50_lgb_bpe_nll
+giraffe_k50_xgb_bpe_nll
+giraffe_k60_manifold_lgb

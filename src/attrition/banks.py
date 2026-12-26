@@ -65,12 +65,30 @@ BANKS = {
         "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
         "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank_big.txt",
     },
+    "superbank1226": {  # Dec-17 version of the super-bank; T038-screened subset (non-stack members only)
+        "ref": "dariushafshar/s6e12-oof-super-bank", "license": "CC-BY-4.0",
+        "dir": "external/banks/sweep1226/dariushafshar", "format": "npy", "layout": "dirs",
+        "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
+        "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank1226.txt",
+    },
+    "giraffe1226": {  # superduperspacezebra GIRAFFE bank (CC0): k-series members not in its manifest -> selection list only;
+        # folds: shipped id_fold_map.csv fold5 verified bijective with skf_k5_s42 (fold10 = nested skf_k10_s42, T037/T038)
+        "ref": "superduperspacezebra/s6e12-giraffe-pure-oof-bank", "license": "CC0-1.0",
+        "dir": "external/banks/sweep1226/superduperspacezebra", "format": "npy", "members": None,
+        "member_cols": ["stem", "oof_roc_auc"], "tag": "gf", "scale": "logit",
+        "fold_csv": ["id_fold_map.csv", "fold5"], "select": "configs/bank_select/giraffe1226.txt",
+    },
+    "gpt2_vedant": {  # vedant26s GPT-2 fixed column order, label-first LLR (CC BY 4.0); rows in competition order, fold column
+        "ref": "vedant26s/s6e12-gpt2-fixed-order-oof", "license": "CC-BY-4.0",
+        "dir": "external/banks/sweep1226/vedant26s", "oof": "gpt2_oof.parquet", "test": "gpt2_test.parquet",
+        "rows_in_order": True, "tag": "vd", "scale": "logit",
+    },
     "zebra10": {  # 10-fold members (StratifiedKFold(10, 42) declared): each OOF value is still out-of-fold for its
         # own row, but folds differ from ours -> flagged class, reported with and without (review #5-2)
         "ref": "superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof", "license": "CC0-1.0",
         "dir": "external/banks/zebra", "format": "npy", "manifest_filter": {"folds": 10},
         "members": "manifest.csv", "member_cols": ["member", "oof_auc"], "tag": "zt", "scale": "logit",
-        "folds_declared": "StratifiedKFold(10, shuffle=True, random_state=42) - MISMATCHED with skf_k5_s42",
+        "folds_declared": "StratifiedKFold(10, shuffle=True, random_state=42) - NESTED in skf_k5_s42 (each 10-fold = half of one 5-fold; T037)",
     },
 }
 
@@ -146,7 +164,9 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
                          "fold": np.asarray(load_folds("skf_k5_s42", ds.train[ID]))})
     mcol, acol = spec.get("member_cols", ["model_id", "cv_auc"])
     if spec.get("format") == "npy":  # bare arrays in competition row order (train.csv / test.csv order)
-        man = pd.read_csv(src(spec["members"]))
+        man = pd.read_csv(src(spec["members"])) if spec.get("members") else pd.DataFrame({mcol: []})
+        if not spec.get("members"):  # no manifest: members come only from the pinned selection list (no reported AUCs)
+            man = pd.DataFrame({mcol: (paths.ROOT / spec["select"]).read_text(encoding="utf-8").split()})
         for k, v in spec.get("manifest_filter", {}).items():
             man = man[man[k] == v]
         if spec.get("select"):  # explicit member subset (screened); every name must exist in the manifest
@@ -165,9 +185,17 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
             oof[mem], test[mem] = a, b
         if spec.get("fold_file"):  # shipped fold assignment in competition row order -> verified bijectively below
             oof["fold"] = np.load(src(spec["fold_file"]), allow_pickle=False).astype(int).ravel()
+        if spec.get("fold_csv"):  # shipped id -> fold map (csv): [file, column]
+            fm = pd.read_csv(src(spec["fold_csv"][0])).set_index(ID)[spec["fold_csv"][1]]
+            oof["fold"] = fm.loc[oof[ID]].to_numpy().astype(int)
     else:
         oof = pd.read_parquet(src(spec["oof"]))
         test = pd.read_parquet(src(spec["test"]))
+        if spec.get("rows_in_order"):  # no id column: rows are in train.csv / test.csv order (length checked by _check_ids)
+            if len(oof) != len(ds.train) or len(test) != len(ds.test):
+                raise ValueError(f"{name}: row counts differ from train/test")
+            oof.insert(0, ID, ds.train[ID].to_numpy())
+            test.insert(0, ID, ds.test[ID].to_numpy())
         if spec.get("target_col"):
             oof = oof.rename(columns={spec["target_col"]: TARGET})
     oof = oof.drop(columns=[c for c in spec.get("exclude", []) if c in oof.columns])
