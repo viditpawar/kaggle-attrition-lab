@@ -104,3 +104,17 @@ Pick 1 fails, not simply the second-best CV.
   - amanatar's 40 base models stacked **alone** under our stacker reach 0.83705: normal bank strength, far below B0015. So the
     gain is diversity, not extraordinary collective power. Their own reported meta-stack, 0.83812, is not reproducible from their
     base models with our stacker, which is one more reason the meta_stack family stays excluded.
+
+## 8. Public check of B0018 and B0015 (Dec 26 17:55 UTC; supersedes the §5 sanity-check expectation)
+| File | CV | Public | Public − CV |
+|---|---|---|---|
+| B0003 | 0.837704 | 0.83888 | 0.00118 |
+| B0015 | 0.837895 | 0.83893 | 0.00104 |
+| B0018 | 0.838015 | 0.83889 | 0.00088 |
+
+Paired row-noise sims for a random 20% public split (300 draws over OOF rows): B0018−B0015 expected +1.20e-4 ± 5.6e-5, observed −4e-5
+(P=0.007); B0018−B0003 expected +3.20e-4 ± 1.13e-4, observed +1e-5 (0/300); B0015−B0003 expected +2.01e-4 ± 1.06e-4, observed +5e-5 (P=0.063).
+Read: B0018 landed below its expected 0.8391–0.8393. Most of the bank-stack CV gain since B0003 is not showing on test,
+and the amanatar step (B0015→B0018) least of all. This is beyond row noise, so it is evidence of CV inflation, not a
+public-LB selection within noise. Caveat: the sims assume public is a random 20% and test rows behave like OOF rows.
+**Pick 1 = B0018 is on hold** pending T041 (find which members inflate CV; candidates: amanatar, then the super-bank members).

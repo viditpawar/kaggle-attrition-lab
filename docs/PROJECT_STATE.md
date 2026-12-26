@@ -10,9 +10,9 @@ Runs recorded: 54 (accepted=21, baseline=1, confirmation=4, inconclusive=9, new=
 
 | run | model | features | orig | CV AUC | fold sd | min | public LB | status | note |
 |---|---|---|---|---|---|---|---|---|---|
-| B0018 | blend:logit | 299 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83801 | 0.00063 | 5 | - | accepted | B0017 + 6 remaining amanatar base members: +4.70e-5 p=5.3e-6 |
+| B0018 | blend:logit | 299 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83801 | 0.00063 | 5 | 0.83889 | accepted | B0017 + 6 remaining amanatar base members: +4.70e-5 p=5.3e-6 |
 | B0017 | blend:logit | 293 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83797 | 0.00064 | 4 | - | accepted | B0015 + 26 verified-fold super-bank members (25 amanatar bas |
-| B0015 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83789 | 0.00063 | 3 | - | accepted | B0013 members at C=0.003: +3.06e-5 vs B0013, p=0.013, 4/5; s |
+| B0015 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83789 | 0.00063 | 3 | 0.83893 | accepted | B0013 members at C=0.003: +3.06e-5 vs B0013, p=0.013, 4/5; s |
 | B0016 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83788 | 0.00061 | 3 | - | rejected | C=0.001: -1.66e-5 vs B0015 (p=0.10); past the optimum |
 | B0013 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83786 | 0.00064 | 4 | - | accepted | B0012 + GPT-2 fixed-order (vedant26s): +2.96e-5 p=0.013 5/5  |
 | B0014 | blend:logit | 251 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83785 | 0.00063 | 3 | - | inconclusive | B0013 minus 16 split-mismatched members: -1.9e-5 vs B0013 (p |
