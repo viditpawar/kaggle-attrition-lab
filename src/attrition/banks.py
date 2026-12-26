@@ -71,6 +71,13 @@ BANKS = {
         "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
         "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank1226.txt",
     },
+    "superbank1226x": {  # Dec-17 super-bank: ALL eligible members with verified fold files (folds_check "exact"), no
+        # per-member selection (T040 kitchen-sink probe); 25 amanatar base models (meta_stack family excluded) + 1 dimitrios
+        "ref": "dariushafshar/s6e12-oof-super-bank", "license": "CC-BY-4.0",
+        "dir": "external/banks/sweep1226/dariushafshar", "format": "npy", "layout": "dirs",
+        "members": "members.csv", "member_cols": ["name", "oof_auc"], "tag": "sb", "scale": "logit",
+        "fold_file": "folds_skf5_seed42.npy", "select": "configs/bank_select/superbank1226x.txt",
+    },
     "giraffe1226": {  # superduperspacezebra GIRAFFE bank (CC0): k-series members not in its manifest -> selection list only;
         # folds: shipped id_fold_map.csv fold5 verified bijective with skf_k5_s42 (fold10 = nested skf_k10_s42, T037/T038)
         "ref": "superduperspacezebra/s6e12-giraffe-pure-oof-bank", "license": "CC0-1.0",

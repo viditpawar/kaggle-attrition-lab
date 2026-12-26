@@ -15,7 +15,8 @@ or command output from this session (logs in `artifacts/logs/`).
 ## 2. Candidates (nested CV AUC, skf_k5_s42)
 | Run | What | CV | Status |
 |---|---|---|---|
-| **B0015** | B0013's 267 members, stronger L2 (C=0.003) | **0.837895** | accepted vs B0013 (+3.06e-5, p=0.013, 4/5); selection-aware C choice +1.6e-5 |
+| **B0017** | B0015 + 26 super-bank members with verified fold files (25 amanatar base models + 1 dimitrios), C=0.003 | **0.837968** | accepted vs B0015 (+7.37e-5, p=7.8e-9, 5/5); no per-member selection |
+| B0015 | B0013's 267 members, stronger L2 (C=0.003) | 0.837895 | accepted vs B0013 (+3.06e-5, p=0.013, 4/5); selection-aware C choice +1.6e-5 |
 | B0013 | B0012 + GPT-2 fixed-order (vedant26s), C=0.01 | 0.837864 | accepted vs B0012 (+2.96e-5, p=0.013, 5/5) |
 | B0014 | B0013 − 16 split-mismatched members | 0.837846 | inconclusive vs B0013 (−1.9e-5, p=0.11); clean twin |
 | B0012 | B0008 + 19 Dec-26 sweep members | 0.837835 | accepted vs B0008 (+6.0e-5, p=2.6e-4, 5/5) |
@@ -64,19 +65,33 @@ Computed against B0013 before B0015 existed. B0015 and B0013 have test rank corr
 - Test rank correlations are all ≥ 0.9994. The least similar to B0013 is B0003 (0.99946). B0015 vs B0003: 0.99956.
 
 ## 5. Recommendation (provisional; revisit if a Dec 28 sweep finds more)
-- **Pick 1: B0015**, the best honest CV, with all gains passing D006. File: `submissions/B0015.csv`. It is the same 267 members
-  as B0013 with stronger L2; test rank correlation with B0013 is 0.99997, so the two are interchangeable. If you prefer the
-  version without a tuned C, B0013 is equivalent.
-- **Pick 2: B0003**, the most structurally different, with the fewest external members, and an honest public score (0.83888) on the OOF+0.0011 line.
-  Alternative: B0007, if you prefer a hedge closer to B0013.
-- Optional sanity check: submit B0015 once. An honest file should land near public ≈ 0.8389–0.8391. A much lower score means a
-  broken file. A higher score means nothing.
+Kaggle scores the **better of the two picks** on private. So Pick 2 should be the file most likely to win in the scenarios where
+Pick 1 fails, not simply the second-best CV.
+- **Pick 1: B0017**, the best honest CV (0.837968), with every step passing D006. File: `submissions/B0017.csv`. Under row noise
+  alone it beats every other candidate in 400/400 paired draws (B0015 −7.4e-5, B0003 −2.6e-4).
+- **Pick 2: B0015** (`submissions/B0015.csv`) — recommended. B0017's new gain comes from one publisher (amanatar, 25 models,
+  Apache-2.0) who ships verified fold files but no training code. If those models carry hidden leakage, B0015 is the same stack
+  without them. Alternative Pick 2: **B0003** (`submissions/B0003.csv`) hedges the broader risk that public banks in general
+  look better on OOF than on test. It is −2.6e-4 behind under row noise, but it is the most structurally different
+  (test rank corr with B0017 0.99949) and has an honest public score of 0.83888.
+- Optional sanity check: submit B0017 once. An honest file should land near public ≈ 0.8390–0.8392 (OOF + 0.0011 ± 0.0002). A much
+  lower score means a broken file. A higher score means nothing.
 - Expected private rank: not forecastable. Competitors' honest scores are hidden behind the public-probing scores. If most
-  top-public teams select probed files, honest stacks at OOF ≈ 0.8379 should rank well on private. Top 3 needs the best honest
+  top-public teams select probed files, honest stacks at OOF ≈ 0.8380 should rank well on private. Top 3 needs the best honest
   model in a 2931-team field, and we are at the public validated frontier, not clearly above it.
 
-## 6. Stack L2 strength (added 03:30)
+## 6. Stack L2 strength (added overnight)
 - Same 267 members, varying C: 0.03 → 0.83783, 0.01 → 0.837864 (B0013), **0.003 → 0.837895 (B0015)**, 0.001 → 0.837878 (B0016).
 - Selection-aware check (`scripts/pilots/nested_C.py`). For each outer fold, pick C by inner nested CV on the other 4 folds, then
   score the held-out fold. Inner CV picked 0.003 on 4/5 folds. On the fifth, 0.001 won by 1e-6 and then lost out of sample.
   Result: 0.8378804 vs fixed C=0.01 0.8378643 (+1.6e-5). The true gain is likely between +1.6e-5 and +3.1e-5.
+
+## 7. Kitchen-sink super-bank add (T040, added overnight)
+- Rule, fixed before looking: add **all** eligible Dec-17 super-bank members not already in B0015. Eligible means not excluded by the
+  aggregator, folds_check exact/assumed, no stack/blend/meta words, and |r| < 0.9995 to any existing member. That leaves 141
+  members (after dropping giraffe `v4_pure_nested`, a 7-family stack). Probe at C=0.003: +9.0e-5 (4/5). The subset with verified fold
+  files ("exact", 26 members) gives +8.6e-5 on 5/5 alone, so the 115 "assumed" members add ~0.4e-5 and were left out.
+- Leakage checks on the 26: T037 lineage ratio ≥ 50 (aligned with s42). OOF-vs-test consistency proxy (corr with the B0015 stack,
+  OOF vs test; residual sd ratio) is indistinguishable from trusted members (median gap 0.0017 vs 0.0014). No training code is
+  published, so their training cannot be audited further.
+- Formal import `superbank1226x` (pinned; AUCs reproduce) → **B0017 0.837968, +7.37e-5 vs B0015, p=7.8e-9, 5/5.**
