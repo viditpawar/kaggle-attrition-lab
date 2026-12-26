@@ -40,7 +40,10 @@ def table(top: int = 10) -> str:
              "|---|---|---|---|---|---|---|---|---|---|"]
     for r in best:
         m = f"{rt[r['run_id']]:.0f}" if r["run_id"] in rt else "-"
-        lines.append(f"| {r['run_id']} | {r['model']} | {r['features']} | {r['original']} | {float(r['cv_auc']):.5f} | "
+        feats = r["features"]
+        if len(feats) > 80:  # big blends list hundreds of members; keep the table readable
+            feats = f"{feats.count('+') + 1} members ({feats[:40]}...)"
+        lines.append(f"| {r['run_id']} | {r['model']} | {feats} | {r['original']} | {float(r['cv_auc']):.5f} | "
                      f"{float(r['fold_std']):.5f} | {m} | {r['public_lb'] or '-'} | {r['status']} | {r['note'][:60]} |")
     counts = {}
     for r in rows:

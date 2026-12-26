@@ -18,18 +18,19 @@ Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while 
 ## Active
 | ID | Task | Owner | Files |
 |---|---|---|---|
-| T032 | Bank sweep 2026-12-14 (9 eligible banks incl. 339-model super-bank) | claude | scripts/pilots/scout_banks.py, configs/bank_pins.json, src/attrition/banks.py |
-| T034 | lbsim v2 (review #9-4: selection-aware competitors, joint errors, transfer shifts, ties, split) | codex (worktree ../kaggle-attrition-lab-codex/wt) | src/attrition/lbsim.py, tests/test_lbsim.py |
+| T036 | Overnight supervisor (user-launched, Dec 25–26): late banks, shrinkage, GPT-2, audit; stops 08:00 local | codex (worktree ../kaggle-attrition-lab-codex/t036, branch codex/T036-late-bank) | its worktree only |
 
 ## Next
 | ID | Task | Owner |
 |---|---|---|
-| T033 | Final picks Dec 28–30 from the T028 framework (first: audit #2/#3 competitor-model limits) | claude |
-
+| T039 | Dec 28 bank re-sweep (scout_banks.py with BASE=B0015, SB_ONLY for new super-bank members); import only joint gain > +2e-5 on ≥4/5 folds, then D006 | claude |
+| T033 | Final picks Dec 28–30: memo docs/analysis/2026-12-26-final-picks.md (Pick 1 B0015, Pick 2 B0003; public LB unusable, see memo §1) | user decides; claude prepares |
 
 ## Done
 | ID | Task | Evidence |
 |---|---|---|
+| T037–T038 | Fold-mismatch inflation + lineage detector (zebra10 nested, no inflation); Dec-26 sweep → B0011–B0013; L2 strength → B0015 (CV 0.837895); inflation bound B0014 | RESEARCH 2026-12-26 rows; docs/analysis/2026-12-26-final-picks.md |
+| T032, T034, T035 | Dec-14 sweep (B0007, B0008); lbsim v2 merged; big-stack C=0.01 | RESEARCH 2026-12-14 rows |
 | T028–T029 | lbsim private-LB simulation + Codex audit; audit fixes (iid sampling, midrank AUC, exact own-row match, MC SE/ties) | docs/reviews/2026-12-08-codex-T029-lbsim-audit.md; RESEARCH T028 row |
 | T030 | TabPFN: dropped by the user (no licence registration) | D008 update 2026-12-14 |
 | T031 | Codex method review (no credible lead); its pilot rejected on 5 folds | docs/reviews/2026-12-08-codex-T031-method-review.md; RESEARCH |

@@ -15,7 +15,9 @@ or command output from this session (logs in `artifacts/logs/`).
 ## 2. Candidates (nested CV AUC, skf_k5_s42)
 | Run | What | CV | Status |
 |---|---|---|---|
-| **B0013** | B0012 + GPT-2 fixed-order (vedant26s) | **0.837864** | accepted vs B0012 (+2.96e-5, p=0.013, 5/5) |
+| **B0015** | B0013's 267 members, stronger L2 (C=0.003) | **0.837895** | accepted vs B0013 (+3.06e-5, p=0.013, 4/5); selection-aware C choice +1.6e-5 |
+| B0013 | B0012 + GPT-2 fixed-order (vedant26s), C=0.01 | 0.837864 | accepted vs B0012 (+2.96e-5, p=0.013, 5/5) |
+| B0014 | B0013 − 16 split-mismatched members | 0.837846 | inconclusive vs B0013 (−1.9e-5, p=0.11); clean twin |
 | B0012 | B0008 + 19 Dec-26 sweep members | 0.837835 | accepted vs B0008 (+6.0e-5, p=2.6e-4, 5/5) |
 | B0011 | clean (no zebra10) + 19 | 0.837793 | accepted vs B0010 (+1.33e-4, p=2.6e-9, 5/5) |
 | B0008 | B0003 + 182 super-bank, C=0.01 | 0.837774 | inconclusive vs B0007 |
@@ -31,10 +33,25 @@ Selection-optimism checks (members selected on folds A, gain measured on unseen 
 - **zebra10 is not mismatched.** StratifiedKFold(10, shuffle, 42) is nested in our 5-fold split. Our own E0014 swapped for its
   nested 10-fold twin: −0.4e-5, i.e. no inflation. All imported members pass a fold-lineage detector, or ship fold files that we
   verified bijectively.
+- **Codex audit (overnight supervisor) flagged 44 B0013 members as having "documented" fold mismatches.** 26 are zebra/giraffe
+  10-fold models: nested, as above. The other 16 (samet fo10/fieldllr, Subodh multi-split-seed / 10-fold models, giraffe
+  clean_glm94) could inflate CV. All 16 show strong s42 alignment in the lineage detector (ratio 40–390, vs 190 for our own s42
+  model E0008); the one weak case is Subodh d256_5f3s at 7.3. Direct test: **B0014 = B0013 without those 16 scores 0.837846**,
+  and B0013 is +1.9e-5 above it (p=0.11, 4/5). So even if all of their contribution were inflation, B0013 is overstated
+  by ≤ 2e-5, and B0014 still beats B0012. The ranking of candidates does not change. `submissions/B0014.csv` is built as a
+  "fully clean" alternative.
+- **Independent replay (Codex).** Codex recomputed B0013 at 0.8378642681. It confirmed that all 267 members match the official
+  id sets and that all 261 imported members reproduce exactly from their pinned sources. Its own best contender (next2060-based
+  T036 + fitted GPT-2 weight) reached 0.837849; B0013 beats it by +1.5e-5 (p=0.42, 3/5), so the two are equal within noise.
+  Codex's other overnight tests were all rejected: four-order GenTransformer (−2.3e-5, 0/5), architecture-group shrinkage
+  (−5.4e-6, 0/5), GPT-2 weight by risk level (−2.7e-6). Its sibling Claude worker rejected QDA (−3.5e-6, 0/5).
+- **GPT-2 per-field LLRs (27 fields + end-of-row) as extra level-2 features on B0013:** −2 to −4e-5, 2/5 folds. Rejected.
 - **Stacks of other people's stacks are excluded.** amanatar `meta_stack` (screen +3.4e-4, too good to be true), giraffe
   `pure_nonneg` / `pure_moe`.
 
 ## 4. Paired private resampling (400 IID draws, 80% private, same rows for all candidates)
+Computed against B0013 before B0015 existed. B0015 and B0013 have test rank correlation 0.99997, so the table applies to B0015 too.
+
 | vs B0013 | mean Δ private | sd | P(beats B0013) |
 |---|---|---|---|
 | B0012 | −0.000030 | 0.000020 | 0.075 |
@@ -44,14 +61,22 @@ Selection-optimism checks (members selected on folds A, gain measured on unseen 
 
 - Under row noise alone, the second pick adds < 1e-6. Its job is to hedge **model risk**: some public bank members' OOF may look
   better than their test predictions (unverifiable training), which would hurt the big stacks more.
-- Test rank correlations are all ≥ 0.9994. The least similar to B0013 is B0003 (0.99946).
+- Test rank correlations are all ≥ 0.9994. The least similar to B0013 is B0003 (0.99946). B0015 vs B0003: 0.99956.
 
 ## 5. Recommendation (provisional; revisit if a Dec 28 sweep finds more)
-- **Pick 1: B0013**, the best honest CV, with all gains passing D006. File: `submissions/B0013.csv`.
+- **Pick 1: B0015**, the best honest CV, with all gains passing D006. File: `submissions/B0015.csv`. It is the same 267 members
+  as B0013 with stronger L2; test rank correlation with B0013 is 0.99997, so the two are interchangeable. If you prefer the
+  version without a tuned C, B0013 is equivalent.
 - **Pick 2: B0003**, the most structurally different, with the fewest external members, and an honest public score (0.83888) on the OOF+0.0011 line.
   Alternative: B0007, if you prefer a hedge closer to B0013.
-- Optional sanity check: submit B0013 once. An honest file should land near public ≈ 0.8389–0.8391. A much lower score means a
+- Optional sanity check: submit B0015 once. An honest file should land near public ≈ 0.8389–0.8391. A much lower score means a
   broken file. A higher score means nothing.
 - Expected private rank: not forecastable. Competitors' honest scores are hidden behind the public-probing scores. If most
   top-public teams select probed files, honest stacks at OOF ≈ 0.8379 should rank well on private. Top 3 needs the best honest
   model in a 2931-team field, and we are at the public validated frontier, not clearly above it.
+
+## 6. Stack L2 strength (added 03:30)
+- Same 267 members, varying C: 0.03 → 0.83783, 0.01 → 0.837864 (B0013), **0.003 → 0.837895 (B0015)**, 0.001 → 0.837878 (B0016).
+- Selection-aware check (`scripts/pilots/nested_C.py`). For each outer fold, pick C by inner nested CV on the other 4 folds, then
+  score the held-out fold. Inner CV picked 0.003 on 4/5 folds. On the fifth, 0.001 won by 1e-6 and then lost out of sample.
+  Result: 0.8378804 vs fixed C=0.01 0.8378643 (+1.6e-5). The true gain is likely between +1.6e-5 and +3.1e-5.
