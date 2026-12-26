@@ -1,39 +1,35 @@
-# Handoff — 2026-12-14 (stopped by user to save tokens)
+# Handoff: 2026-12-26 overnight (Claude lead, working alongside the user-launched Codex supervisor)
 
-**Lead:** claude · **Codex worktrees:** none. Leftover sandbox-owned `.pytest_cache` folders in
-`../kaggle-attrition-lab-{codex,gentf,nested,t021,t026,t027}` need an elevated takeown (user has the command).
+**Lead:** claude. **Codex:** the overnight supervisor in `../kaggle-attrition-lab-codex/t036` (branch codex/T036-late-bank) stops
+at 08:00 local. Don't touch it while it runs. The permanent Codex worktree for briefs is `../kaggle-attrition-lab-codex/wt`.
 
-## State (numbers: PROJECT_STATE results block + key numbers)
-- **Benchmark = B0003** (ordinary OOF logit stack, 71 members: ours + 4 pinned CC0 banks). Public 0.83888. Candidates for the picks:
-  B0003, B0005 (+3 dimitrios v2 members, inconclusive), B0004 (no 10-fold bank), B0006 (nnlogit).
-- Review #8 executed: lbsim (T028) + Codex audit (T029, fixes applied), Codex method review (T031, null + pilot rejected), TabPFN
-  feasibility (T030, blocked on user licence acceptance, D008). Every differentiation candidate so far adds ≈0 to B0003.
+## State
+- **New best: B0015** (CV 0.837895) = B0013's 267 members with stronger L2 (logit C=0.003). Vs B0013: +3.06e-5, p=0.013, 4/5.
+  The selection-aware C choice gives +1.6e-5. Submissions built and validated: B0015, B0014, B0013, B0012, B0011, B0007.
+- **Morning memo for the user:** `docs/analysis/2026-12-26-final-picks.md`. Default picks: 1 = B0015, 2 = B0003 (alt B0007).
+  The picks are the user's decision (Dec 28–30). Never submit; the user submits manually.
+- **Public LB is unusable** since Dec 26: top scores ≥ 0.84 come from probing public labels. Honest files land at public ≈ OOF + 0.0011.
 
-## Done this session (late)
-- `attrition.lbsim` audit fixes: iid sampling default (finite = sensitivity), midrank `fast_auc`, exact own-row match (`rtol=0`),
-  explicit `--cluster-score`, input validation, 1000 draws, paired MC SE, "tie" unless best pair leads by > 2 SE. Tests: 7 in test_lbsim.
-- lbsim results (artifacts/lbsim/2026-12-08-{iid,finite}.json; board snapshot 2026-12-08 21:35 UTC): B0004/B0006 dominated
-  (paired private −1.4e-4 / −1.2e-4); B0005 +1.0e-5 (P>0 0.72). P(top-3) ≈ 0 except when competitors share a large private shock.
-- T031 pilot `scripts/pilots/auc_contrast.py`: fold 0 +5.3e-5, folds 1–4 ≤ 0 → rejected. Lesson in RESEARCH: fold-0-only probes swing ±5e-5.
-- codex-delegate skill: always `< /dev/null` (a background `codex exec` hung 3 h on stdin).
-- `tabpfn` added to the optional `tfm` extra (pyproject/uv.lock).
-
-## In flight (all STOPPED 2026-12-14 ~12:45 by the user; restart when resuming)
-- T032 bank sweep: 9 eligible banks downloaded to data/external/banks/sweep1214/ (dariushafshar super-bank: 339 members, folds identical
-  to ours, per-member licences in members.csv). Screen not finished; restart with `$(cat artifacts/logs/scout1214.cmd)` (~25–40 min).
-- T034 lbsim v2 (Codex): stopped mid-run; worktree ../kaggle-attrition-lab-codex/wt (branch codex/T034-lbsim-v2) holds partial,
-  unvalidated edits. Rerun the brief artifacts/logs/brief-T034.txt (< /dev/null) or finish by hand.
-- TabPFN: dropped by the user (D008 update). Review #9 saved + triaged.
+## Done tonight (details in RESEARCH 2026-12-26 rows)
+- T037: fold-mismatch inflation measured (+0.3–1.3e-5 per s7-trained member). zebra10's StratifiedKFold(10, 42) is nested in
+  skf_k5_s42, so no inflation. Lineage detector `scripts/pilots/fold_lineage.py`. New fold scheme `skf_k10_s42`.
+- Clean stacks B0009 (accepted) and B0010 (inconclusive). Dec-26 sweep of 14 banks (data/external/banks/sweep1226): 19 members
+  imported (`superbank1226`, `giraffe1226`), plus GPT-2 (`gpt2_vedant`, row-ordered parquet). → B0011, B0012, B0013 accepted.
+- banks.py: `fold_csv`, `rows_in_order`, selection-only banks (`members: None`). scout_banks.py: `BASE=`, `SB_ONLY=`, `_suffix` output.
+- Held-out selection check (Dec-26 members): +2.5e-5 / +3.5e-5 out of sample, about half of in-sample.
+- Codex audit flagged 16 possibly split-mismatched members → B0014 without them: −1.9e-5 (p=0.11). Inflation is bounded at ≤ 2e-5.
+- Rejected: GPT-2 per-field LLR level-2 features (−2 to −4e-5); C=0.001 (B0016). Codex supervisor: four-order transformer,
+  group shrinkage and risk-dependent GPT-2 weight were all rejected. Its best contender, 0.837849, is below B0013.
+- `report`: long member lists are truncated, so PROJECT_STATE stays small.
 
 ## Next actions
-1. ≈ Dec 11, T032 bank sweep: `kaggle datasets list` for new/updated S6E12 OOF banks (dimitrios first) → pin in configs/bank_pins.json →
-   `uv run python scripts/pilots/scout_banks.py` → add-one > +2e-5 → full `evaluate compare` + all-fold check.
-2. Monitor public LB every ~3 days (snapshot CSV, never committed).
-3. Dec 28–30, T033: address lbsim audit #2/#3 (selection-aware competitor model, joint public/private errors), re-run lbsim on the
-   then-current board: `uv run python -m attrition.lbsim --runs B0003 B0004 B0005 B0006 --anchor B0003 --anchor-public 0.83888 --lb <csv>`.
-   Then recommend 2 picks to the user (user submits/selects manually).
-4. T030 only if the user accepts the Prior Labs licence: `uv run python scripts/pilots/tabpfn_pilot.py 10000 20000 4`, then all-fold check.
+1. Morning: give the user the memo summary and an optional B0015 sanity submit (expect public ≈ 0.8389–0.8391).
+2. Dec 28: T039 re-sweep. `BASE=B0015 uv run python scripts/pilots/scout_banks.py _1228` (download new versions of the
+   super-bank and other CC0/CC-BY banks first; pin sha256; exclude stacks/blends/meta). Joint-probe winners
+   (`scripts/pilots/joint_probe2.py`), import, then D006 vs B0015 at C=0.003.
+3. Dec 29–30: final memo update; the user picks 2 files. Freeze additions after Dec 29.
 
 ## Open issues
-- lbsim competitor model is scenario-only (EB prior on a truncated board; no LB-tuning model) — see audit triage.
-- Stacks with bank members are ordinary OOF stacking (not nested); outer-contained confirmation impossible for frozen banks.
+- The lbsim competitor model is obsolete (probing); only `lbsim.paired_draws` is used.
+- Our own families add ≈ 0. Remaining upside is mainly new public banks with verified s42-aligned folds.
+- Cron job 77ad98a3 (overnight check-ins) is session-only; delete it once the morning report is done.
