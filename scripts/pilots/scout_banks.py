@@ -2,6 +2,7 @@
 Screen = AUC, max rank corr to current B0003 members, and a cheap nested 2-input add-one: per outer fold k, LR on
 [logit(B0003 OOF), logit(member)] fitted on folds != k, scored on fold k. Only screened winners get a formal pinned import."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,10 +15,14 @@ from attrition import data, ensemble, evaluate
 ds = data.load(with_original=False)
 ids, y = ds.train["id"].to_numpy(), ds.train["attrition"].to_numpy()
 tid = ds.test["id"].to_numpy()
-base, _ = ensemble.load(["B0003"])
+BASE = os.environ.get("BASE", "B0003")  # base stack the add-one is measured against
+base, _ = ensemble.load([BASE])
 assert (base["id"].to_numpy() == ids).all()
-folds, zb = base["fold"].to_numpy(), ensemble._logit(base["B0003"].to_numpy())
-kept = open("artifacts/logs/bank_kept.txt").read().split()
+folds, zb = base["fold"].to_numpy(), ensemble._logit(base[BASE].to_numpy())
+_reg = {json.loads(x)["run_id"]: json.loads(x) for x in open("experiments/registry.jsonl", encoding="utf-8")}
+kept = _reg[BASE]["runs"]
+SB_ONLY = set(open(os.environ["SB_ONLY"]).read().split()) if os.environ.get("SB_ONLY") else None
+SKIP = ("stack", "blend", "meta", "submission", "ensemble")  # fitted combinations of others: leakage risk, excluded
 mem, _ = ensemble.load(kept)
 R = np.column_stack([mem[k].rank().to_numpy() for k in kept]).astype(np.float32)
 R = (R - R.mean(0)) / R.std(0)
@@ -38,10 +43,24 @@ def members(d: Path):
                 out[f.stem[:-4]] = (as_prob(a), as_prob(np.load(d / (f.stem[:-4] + "_test.npy"), allow_pickle=False)))
     if (d / "oof").is_dir() and (d / "test").is_dir():  # super-bank layout: oof/<m>.npy + test/<m>.npy (logits)
         for f in sorted((d / "oof").glob("*.npy")):
+            if SB_ONLY is not None and f.stem not in SB_ONLY:
+                continue
             t = d / "test" / f.name
             a = np.load(f, allow_pickle=False)
             if t.exists() and a.ndim == 1 and len(a) == len(ids):
                 out[f.stem] = (as_prob(a), as_prob(np.load(t, allow_pickle=False)))
+    for f in sorted(d.glob("oof_*.npy")):  # prefix layout: oof_<m>.npy + test_<m>.npy
+        t = d / ("test_" + f.name[4:])
+        a = np.load(f, allow_pickle=False)
+        if t.exists() and a.ndim == 1 and len(a) == len(ids):
+            out[f.stem[4:]] = (as_prob(a), as_prob(np.load(t, allow_pickle=False)))
+    po, pt = d / "oof" / "predictions.parquet", d / "test" / "predictions.parquet"
+    if po.exists() and pt.exists():  # oof/predictions.parquet + test/predictions.parquet (id + model columns)
+        o, t = pd.read_parquet(po), pd.read_parquet(pt)
+        o, t = o.set_index("id").loc[ids], t.set_index("id").loc[tid]
+        for c in o.columns:
+            if np.issubdtype(o[c].dtype, np.number) and c in t.columns and "fold" not in c.lower():
+                out[f"pred:{c}"] = (as_prob(o[c].to_numpy()), as_prob(t[c].to_numpy()))
     for f in sorted(list(d.glob("*.parquet")) + list(d.glob("*.csv"))):
         if "oof" not in f.name.lower():
             continue
@@ -63,7 +82,7 @@ OUT = sys.argv[1] if sys.argv[1].startswith("_") else ""
 rows = []
 for d in map(Path, [x for x in sys.argv[1:] if not x.startswith("_")]):
     for name, (p, t) in members(d).items():
-        if not np.isfinite(p).all():
+        if any(k in name.lower() for k in SKIP) or not np.isfinite(p).all():
             continue
         r = pd.Series(p).rank().to_numpy(np.float32)
         r = (r - r.mean()) / r.std()
