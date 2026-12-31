@@ -129,3 +129,6 @@ public-LB selection within noise. Caveat: the sims assume public is a random 20%
 - Simulated best-of-two private gain over the clean stack: B0023|B0024 +43e-6; B0023|B0018 is better only if P(amanatar real) > ~40% (Codex: 25-56%
   depending on the scenario). Codex review (artifacts/logs/codex_final_out.md) independently endorses the same pair.
 - The candidates differ by a few 1e-5, i.e. within private sampling noise. The point of the change is to avoid a known trap, not a guaranteed gain.
+
+## 10. Update 23:35 UTC
+Picks changed to **B0025 + B0023**: B0025 adds the CC0 361v3 stacks at a fixed 50% weight (CV +8.7e-5, 5/5 folds; public 0.83915). B0023 stays as the hedge without them. Evidence and caveats: RESEARCH 2026-12-31.

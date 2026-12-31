@@ -1,10 +1,10 @@
 # Handoff: 2026-12-31 final day (Claude lead)
 
-**Final picks: B0023 and B0024** (docs/analysis/2026-12-26-final-picks.md section 9). Both built and validated in submissions/.
+**Final picks: B0025 and B0023** (RESEARCH 2026-12-31, last-check row; supersedes B0023 + B0024). B0025 submitted 23:34 UTC with the user's approval, public 0.83915.
 Submitted 2026-12-31 23:25 UTC with the user's approval: public B0023 0.83899, B0024 0.83894. The user ticks both as final on Kaggle (not confirmed here).
 - B0017/B0018 are no longer trusted: amanatar's OOF files carry label information (T041, RESEARCH 2026-12-31).
 - New: `--method logitnc` (exact solver), bank `anshu383`, runs B0019-B0024. Pilots: scripts/pilots/{lopo,celltest,funcmatch,audit383,pairs1231}.py.
-- After the deadline: record private scores for B0003, B0015, B0018, B0023, B0024 to check the amanatar conclusion.
+- After the deadline: record private scores for B0003, B0015, B0018, B0023, B0024, B0025 to check the amanatar conclusion.
 
 # Previous handoff (2026-12-26)
 ## State
