@@ -15,11 +15,11 @@ Runs recorded: 60 (accepted=25, baseline=1, confirmation=4, inconclusive=9, new=
 | B0018 | blend:logit | 299 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83801 | 0.00063 | 5 | 0.83889 | rejected | B0017 + 6 remaining amanatar base members: +4.70e-5 p=5.3e-6 |
 | B0019 | blend:logitnc | 270 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83798 | 0.00059 | 4 | - | accepted | T041: B0018 minus all 31 amanatar members (label information |
 | B0017 | blend:logit | 293 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83797 | 0.00064 | 4 | - | rejected | B0015 + 26 verified-fold super-bank members (25 amanatar bas |
-| B0023 | blend:logitavg | B0019+B0020 |  | 0.83793 | 0.00059 | 0 | - | accepted | T041 final pick candidate: logit mean of B0019 and B0020 (fo |
+| B0023 | blend:logitavg | B0019+B0020 |  | 0.83793 | 0.00059 | 0 | 0.83899 | accepted | T041 final pick candidate: logit mean of B0019 and B0020 (fo |
 | B0021 | blend:logitnc | 268 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83792 | 0.00061 | 3 | - | accepted | T041: B0019 without the #383 nets; exact solver; C=0.003 |
 | B0015 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83789 | 0.00063 | 3 | 0.83893 | accepted | B0013 members at C=0.003: +3.06e-5 vs B0013, p=0.013, 4/5; s |
 | B0016 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83788 | 0.00061 | 3 | - | rejected | C=0.001: -1.66e-5 vs B0015 (p=0.10); past the optimum |
-| B0024 | blend:logitavg | B0021+B0022 |  | 0.83787 | 0.00061 | 0 | - | accepted | T041 final pick candidate: logit mean of B0021 and B0022 (no |
+| B0024 | blend:logitavg | B0021+B0022 |  | 0.83787 | 0.00061 | 0 | 0.83894 | accepted | T041 final pick candidate: logit mean of B0021 and B0022 (no |
 | B0013 | blend:logit | 267 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83786 | 0.00064 | 4 | - | accepted | B0012 + GPT-2 fixed-order (vedant26s): +2.96e-5 p=0.013 5/5  |
 | B0014 | blend:logit | 251 members (Xzt_our10_k9_lgb_hpvte_et_d5+Xzt_our10_k...) |  | 0.83785 | 0.00063 | 3 | - | inconclusive | B0013 minus 16 split-mismatched members: -1.9e-5 vs B0013 (p |
 <!-- RESULTS:END -->
