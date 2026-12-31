@@ -709,5 +709,15 @@
    "oof_tok_xgb3.npy": "48946edc88676d4f4f39e47ef97113c2f356ec43a76d2e3f6a442ce8828d3e66",
    "test_tok_xgb3.npy": "cb0e65ce37743e16e4f9b742db8f45a8fcf14a6f00cd80109f63e87c011e28ca"
   }
+ },
+ "anshu383": {
+  "license": "CC0-1.0",
+  "fold_provenance": "declared SKF5-42 (report_383.json); lineage ratio 77-82; files downloaded 2026-12-31, sha256 equal to the publisher's manifest_383.json",
+  "files": {
+   "383_clean_gam_offset_plr_swiglu_resmlp_3s_oof.npy": "e3e2e890e3a1e4b241bf50657647b266cab8d6f4624d8a4f645fec84b988f528",
+   "383_clean_gam_offset_plr_swiglu_resmlp_3s_test.npy": "67885fd08b1c2d3997c1fb0dbee5ef7c06e6f9247f71785e74b66a093088a3cb",
+   "383_clean_gam_offset_tabm_k16_3s_oof.npy": "5892acd35b3d04df8dfb3ec23c4185fdba32d6ae33078475d39f44594b9c7702",
+   "383_clean_gam_offset_tabm_k16_3s_test.npy": "d79e768c958ca56a16c37da6ca7ff48c0ac51babeaa8dea2191dd60d04ce0b57"
+  }
  }
 }

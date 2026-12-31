@@ -1,8 +1,12 @@
-# Handoff: 2026-12-26 overnight (Claude lead, working alongside the user-launched Codex supervisor)
+# Handoff: 2026-12-31 final day (Claude lead)
 
-**Lead:** claude. **Codex:** the overnight supervisor in `../kaggle-attrition-lab-codex/t036` (branch codex/T036-late-bank) stops
-at 08:00 local. Don't touch it while it runs. The permanent Codex worktree for briefs is `../kaggle-attrition-lab-codex/wt`.
+**Final picks: B0023 and B0024** (docs/analysis/2026-12-26-final-picks.md section 9). Both built and validated in submissions/.
+The user must approve the submissions, then tick both as final on Kaggle before 23:59 UTC.
+- B0017/B0018 are no longer trusted: amanatar's OOF files carry label information (T041, RESEARCH 2026-12-31).
+- New: `--method logitnc` (exact solver), bank `anshu383`, runs B0019-B0024. Pilots: scripts/pilots/{lopo,celltest,funcmatch,audit383,pairs1231}.py.
+- After the deadline: record private scores for B0003, B0015, B0018, B0023, B0024 to check the amanatar conclusion.
 
+# Previous handoff (2026-12-26)
 ## State
 - **New best: B0018** (CV 0.838015) = B0017 + 6 remaining amanatar base models (+4.70e-5, p=5.3e-6, 5/5). B0017 (0.837968) =
   B0015 + 26 verified-fold super-bank members (25 amanatar + 1 dimitrios; +7.37e-5, p=7.8e-9, 5/5). No per-member selection (T040).
@@ -20,18 +24,3 @@ at 08:00 local. Don't touch it while it runs. The permanent Codex worktree for b
 - Held-out selection check (Dec-26 members): +2.5e-5 / +3.5e-5 out of sample, about half of in-sample.
 - Codex audit flagged 16 possibly split-mismatched members → B0014 without them: −1.9e-5 (p=0.11). Inflation is bounded at ≤ 2e-5.
 - Rejected: GPT-2 per-field LLR level-2 features (−2 to −4e-5); C=0.001 (B0016). Codex supervisor: four-order transformer,
-  group shrinkage and risk-dependent GPT-2 weight were all rejected. Its best contender, 0.837849, is below B0013.
-- `report`: long member lists are truncated, so PROJECT_STATE stays small.
-- T040: kitchen-sink probe (`scripts/pilots/kitchen_sink.py`), leakage proxy (`leak_gap.py`), banks `superbank1226x`/`amanatar1226` → B0017/B0018; `delta_ratio.py`, `ama_alone.py` leakage checks.
-
-## Next actions
-1. Morning: give the user the memo summary and an optional B0018 sanity submit (expect public ≈ 0.8391–0.8393).
-2. Dec 28: T039 re-sweep. `BASE=B0018 uv run python scripts/pilots/scout_banks.py _1228` (download new versions of the
-   super-bank and other CC0/CC-BY banks first; pin sha256; exclude stacks/blends/meta). Joint-probe winners
-   (`scripts/pilots/joint_probe2.py`), import, then D006 vs B0018 at C=0.003.
-3. Dec 29–30: final memo update; the user picks 2 files. Freeze additions after Dec 29.
-
-## Open issues
-- The lbsim competitor model is obsolete (probing); only `lbsim.paired_draws` is used.
-- Our own families add ≈ 0. Remaining upside is mainly new public banks with verified s42-aligned folds.
-- Codex supervisor worker was retrying (exit 1, likely usage limit) from ~03:20; read its final progress.md after 08:00 before relying on it.

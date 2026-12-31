@@ -97,6 +97,14 @@ BANKS = {
         "dir": "external/banks/sweep1226/vedant26s", "oof": "gpt2_oof.parquet", "test": "gpt2_test.parquet",
         "rows_in_order": True, "tag": "vd", "scale": "logit",
     },
+    "anshu383": {  # anshumansingh001 #383 GAM-offset nets (CC0), 3-seed; rows in competition order, scores standardized -> scale_mult
+        # puts them on the stack's logit scale. Folds declared (SKF5-42), lineage ratio 77-82 (T041)
+        "ref": "anshumansingh001/s6e12-endgame-r383-r385", "license": "CC0-1.0",
+        "dir": "external/banks/sweep1231/anshu383/r383", "format": "npy", "members": None,
+        "member_cols": ["stem", "oof_auc"], "tag": "an", "scale": "logit", "scale_mult": 1.64,
+        "folds_declared": "StratifiedKFold(5, shuffle=True, random_state=42) (report_383.json canonical_folds SKF5-42)",
+        "select": "configs/bank_select/anshu383.txt",
+    },
     "zebra10": {  # 10-fold members (StratifiedKFold(10, 42) declared): each OOF value is still out-of-fold for its
         # own row, but folds differ from ours -> flagged class, reported with and without (review #5-2)
         "ref": "superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof", "license": "CC0-1.0",
@@ -197,7 +205,7 @@ def import_bank(name: str, spec: dict | None = None) -> pd.DataFrame:
                     for part in ("oof", "test"))
             if len(a) != len(oof) or len(b) != len(test):
                 raise ValueError(f"{name}: {mem} has {len(a)}/{len(b)} rows, expected {len(oof)}/{len(test)}")
-            oof[mem], test[mem] = a, b
+            oof[mem], test[mem] = a * spec.get("scale_mult", 1.0), b * spec.get("scale_mult", 1.0)
         if spec.get("fold_file"):  # shipped fold assignment in competition row order -> verified bijectively below
             oof["fold"] = np.load(src(spec["fold_file"]), allow_pickle=False).astype(int).ravel()
         if spec.get("fold_csv"):  # shipped id -> fold map (csv): [file, column]

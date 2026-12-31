@@ -130,3 +130,15 @@ def test_train_preserves_fold_predictions_and_test_average(sandbox, monkeypatch)
     np.testing.assert_array_equal(test_pred["pred"], expected_test)
     np.testing.assert_array_equal(test_pred[ID], ds.test[ID])
     assert result["cv_auc"] == evaluate.auc(ds.train[TARGET].to_numpy(), expected_oof["pred"].to_numpy())
+
+
+def test_logitnc_matches_converged_lbfgs():
+    from attrition.ensemble import Blender
+
+    rng = np.random.default_rng(0)
+    z = rng.normal(size=(4000, 5))
+    y = (rng.random(4000) < 1 / (1 + np.exp(-z.sum(1) / 2))).astype(int)
+    X = 1 / (1 + np.exp(-(z + rng.normal(size=z.shape))))
+    a, b = Blender("logitnc", 0.1).fit(X, y), Blender("logit", 0.1).fit(X, y)
+    assert np.allclose(a.w, b.w, atol=1e-3)
+    assert np.allclose(a.predict(X), b.predict(X), atol=1e-3)

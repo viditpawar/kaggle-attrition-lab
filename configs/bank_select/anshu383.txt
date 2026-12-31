@@ -1,0 +1,2 @@
+383_clean_gam_offset_plr_swiglu_resmlp_3s
+383_clean_gam_offset_tabm_k16_3s

@@ -118,3 +118,14 @@ Read: B0018 landed below its expected 0.8391–0.8393. Most of the bank-stack CV
 and the amanatar step (B0015→B0018) least of all. This is beyond row noise, so it is evidence of CV inflation, not a
 public-LB selection within noise. Caveat: the sims assume public is a random 20% and test rows behave like OOF rows.
 **Pick 1 = B0018 is on hold** pending T041 (find which members inflate CV; candidates: amanatar, then the super-bank members).
+
+## 9. FINAL recommendation (Dec 31, T041) - supersedes sections 5 and 8
+**Pick 1: B0023** = logit mean of B0019 (no amanatar, + #383 nets, C=0.003) and B0020 (also without the 46 fold-mixed members, C=0.002).
+**Pick 2: B0024** = the same without the #383 nets (logit mean of B0021 and B0022).
+- amanatar (31 members in B0017/B0018) is out: outlier in our leave-one-publisher-out test, fails the copy test, reported by three other teams, and its
+  removal raised another team's public score. B0018's higher CV is therefore not evidence of a better model.
+- Fold-mixed members (10-fold / multi-split) enter at half weight: their CV gain only partly transfers.
+- #383 is the one ambiguous new source, so it sits in Pick 1 only.
+- Simulated best-of-two private gain over the clean stack: B0023|B0024 +43e-6; B0023|B0018 is better only if P(amanatar real) > ~40% (Codex: 25-56%
+  depending on the scenario). Codex review (artifacts/logs/codex_final_out.md) independently endorses the same pair.
+- The candidates differ by a few 1e-5, i.e. within private sampling noise. The point of the change is to avoid a known trap, not a guaranteed gain.

@@ -53,6 +53,9 @@ class Blender:
         elif self.method == "logit":
             self.lr = LogisticRegression(C=self.C, max_iter=2000).fit(_logit(X), y)
             self.w = self.lr.coef_[0]
+        elif self.method == "logitnc":  # same model, exact Newton solver: lbfgs stops early on ~300 collinear members (T041)
+            self.lr = LogisticRegression(C=self.C, max_iter=100, solver="newton-cholesky", tol=1e-8).fit(_logit(X), y)
+            self.w = self.lr.coef_[0]
         elif self.method == "nnlogit":  # logistic stack with non-negative member weights (L2 = 1/C)
             from scipy.optimize import minimize
 
@@ -95,7 +98,7 @@ class Blender:
         return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
-        if self.method == "logit":
+        if self.method in ("logit", "logitnc"):
             return self.lr.predict_proba(_logit(X))[:, 1]
         if self.method == "nnlogit":
             return 1 / (1 + np.exp(-((_logit(X) - self._mu) @ self.w + self._b)))
@@ -110,7 +113,7 @@ def _nested_cv(X: np.ndarray, y: np.ndarray, folds: np.ndarray, method: str, C: 
     for f in np.unique(folds):  # weights never see the fold they are scored on
         b = Blender(method, C).fit(X[folds != f], y[folds != f])
         nested[folds == f] = b.predict(X[folds == f])
-    if method not in ("logit", "nnlogit", "logitavg"):  # rank blends: common [0,1] scale per fold
+    if method not in ("logit", "logitnc", "nnlogit", "logitavg"):  # rank blends: common [0,1] scale per fold
         for f in np.unique(folds):
             nested[folds == f] = _rank01(nested[folds == f])
     fa = [evaluate.auc(y[folds == f], nested[folds == f]) for f in np.unique(folds)]
@@ -139,7 +142,7 @@ def run(blend_id: str, runs: list[str], method: str, C: float = 1.0, note: str =
     nested, fa, pooled = _nested_cv(X, y, folds, method, C)
     final = Blender(method, C).fit(X, y)
     test_pred = final.predict(test[runs].to_numpy())
-    if method not in ("logit", "nnlogit", "logitavg"):
+    if method not in ("logit", "logitnc", "nnlogit", "logitavg"):
         test_pred = _rank01(test_pred)
     res = {"run_id": blend_id, "cv_auc": pooled, "fold_mean": float(np.mean(fa)), "fold_std": float(np.std(fa, ddof=1)),
            "fold_aucs": fa, "weights": dict(zip(runs, np.round(final.w, 4).tolist(), strict=True)),
@@ -167,7 +170,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", help="blend run id (required unless --ablate)")
     ap.add_argument("--runs", nargs="+", required=True)
-    ap.add_argument("--method", choices=["rankavg", "logitavg", "logit", "nnlogit", "hill"], default="logit")
+    ap.add_argument("--method", choices=["rankavg", "logitavg", "logit", "logitnc", "nnlogit", "hill"], default="logit")
     ap.add_argument("--C", type=float, default=1.0)
     ap.add_argument("--note", default="")
     ap.add_argument("--no-record", action="store_true")
