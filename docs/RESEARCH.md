@@ -2,6 +2,9 @@
 
 Grep here before researching or re-running an idea. One line per outcome; link run ids. Failed ideas stay here permanently.
 
+> **Note on third-party data:** statements that a public prediction file "carries label information" are statistical findings from our own tests and
+> from other competitors' public posts. They are not proof, and they say nothing about the author's intent; this kind of leak is easy to cause by accident.
+
 ## Competition & data facts (verified)
 - Metric ROC AUC on P(attrition). Test ids start at 699689. Files: train 101 MB, test 42 MB, sample 8 MB (`kaggle competitions files`, 2026-12-07).
 - Rules: team ≤3, 5 subs/day, 2 final picks, external data allowed if public and equally accessible, AutoML allowed, no private code sharing.

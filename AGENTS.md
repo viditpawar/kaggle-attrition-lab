@@ -2,7 +2,7 @@
 
 Kaggle **Playground S6E12 "Predicting Employee Attrition"**. Binary target `attrition`, predict P(1) per `id`.
 Metric **ROC AUC** (rank-based). Deadline **2026-12-31 23:59 UTC**. 5 subs/day, 2 final picks. External data allowed;
-**no private code sharing outside the team** → repo stays private. Original data: `uditjain13/employee-attrition-and-hr-analytics-2026` (CC0, NumPy-synthetic, 5k rows).
+**no private code sharing outside the team** (the repo stayed private until the deadline; **the competition is over** and it was cleared for public release). Original data: `uditjain13/employee-attrition-and-hr-analytics-2026` (CC0, NumPy-synthetic, 5k rows).
 
 ## Start of every session (keep it cheap)
 1. Read `docs/PROJECT_STATE.md` and `docs/HANDOFF.md`. Nothing else up front.

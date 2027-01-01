@@ -1,0 +1,12 @@
+run_id,submitted_utc,cv_auc,public_auc,private_auc,what
+E0005,2026-12-08,0.836224,0.83783,0.83758,LightGBM with per-value target encoding
+B0001,2026-12-08,0.836802,0.83824,0.83794,Blend of our own models
+B0002,2026-12-08,0.837451,0.83870,0.83863,First public prediction bank added
+B0004,2026-12-08,0.837561,0.83884,0.83878,B0003 without the 10-fold bank
+B0003,2026-12-08,0.837704,0.83888,0.83875,71-member stack
+B0007,2026-12-14,0.837751,0.83884,0.83877,Super-bank members added
+B0015,2026-12-26,0.837895,0.83893,0.83886,267 members with stronger L2
+B0018,2026-12-26,0.838015,0.83889,0.83883,Suspect bank added (CV inflated)
+B0024,2026-12-31,0.837866,0.83894,0.83887,Clean stack without the new nets
+B0023,2026-12-31,0.837930,0.83899,0.83892,Clean stack plus two new nets
+B0025,2026-12-31,0.838017,0.83915,0.83903,B0023 averaged with fold-nested stacks
