@@ -1,4 +1,8 @@
-# Handoff: 2026-12-31 final day (Claude lead)
+# Handoff: 2027-01-01 competition finished
+
+**Competition over: 55th of 3,524, private 0.83903 (B0025).** Details and lessons: docs/analysis/2027-01-01-final-results.md. No open tasks.
+
+# Previous handoff (2026-12-31 final day) (Claude lead)
 
 **Final picks: B0025 and B0023** (RESEARCH 2026-12-31, last-check row; supersedes B0023 + B0024). B0025 submitted 23:34 UTC with the user's approval, public 0.83915.
 Submitted 2026-12-31 23:25 UTC with the user's approval: public B0023 0.83899, B0024 0.83894. The user ticks both as final on Kaggle (not confirmed here).

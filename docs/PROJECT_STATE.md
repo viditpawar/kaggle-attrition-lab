@@ -1,5 +1,7 @@
 # Project state
 
+> **Competition over: 55th of 3,524, private 0.83903 (B0025).** Details and lessons: docs/analysis/2027-01-01-final-results.md. No open tasks.
+
 > **2026-12-31:** final picks are **B0025 + B0023** (B0025 = B0023 averaged with the anshu 361v3 stacks, CV 0.838017, public 0.83915; script-built, see RESEARCH). B0017/B0018 have the highest CV but are inflated by amanatar's OOF files (T041); any older text below that calls B0018 best is superseded.
 
 _Hand-written sections are updated by the lead at milestones. The results block is generated — do not edit it by hand._

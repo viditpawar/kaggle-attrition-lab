@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Competition over: 55th of 3,524, private 0.83903 (B0025).** Details and lessons: docs/analysis/2027-01-01-final-results.md. No open tasks. Rows below are historical.
+
 Owner: `claude` (lead), `codex`, `user`. **Files** = what the task claims while active; no two active tasks claim the same file.
 
 ## Phases (targets)
