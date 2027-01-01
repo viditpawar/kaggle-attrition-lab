@@ -7,6 +7,7 @@
 ![Kaggle rank](https://img.shields.io/badge/Kaggle-55th%20of%203%2C524-20BEFF?logo=kaggle&logoColor=white)
 ![Private AUC](https://img.shields.io/badge/private%20ROC%20AUC-0.83903-2ea44f)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 ![LightGBM](https://img.shields.io/badge/LightGBM-02569B)
 ![XGBoost](https://img.shields.io/badge/XGBoost-EB5E28)
@@ -147,3 +148,7 @@ Thanks to the Kaggle community, and to everyone who published the data these res
 | anshumansingh001/s6e12-endgame-361v3 ([RankGauss](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-361v3-22u-rg-5f), [RankLogit](https://www.kaggle.com/datasets/anshumansingh001/s6e12-endgame-361v3-22u-rl-5f)) | CC0 |
 
 No competition data or third-party predictions are redistributed here.
+
+## Licence
+
+The code is released under the [MIT Licence](LICENSE), © 2026 Vidit Pawar. The datasets above keep their own licences.
